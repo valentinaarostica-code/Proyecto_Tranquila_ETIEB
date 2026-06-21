@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tranquila — Cuidado con certeza</title>
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────────────── */
+:root{
+  --v:  #3A6650; --vm:#6B9E80; --vp:#E4EFE8;
+  --d:  #C49A50;
+  --cr: #F6F3EE; --cd:#EDE9E2;
+  --dk: #1C2B22;
+  --mu: #6B7F72; --bo:#D4CFC8; --wh:#FFFFFF;
+  --ss:0 1px 4px rgba(28,43,34,.08);
+  --sm:0 4px 14px rgba(28,43,34,.10);
+  --sl:0 12px 32px rgba(28,43,34,.13);
+  --rp:999px; --rl:20px; --rm:12px; --rs:8px;
+  --tr:all .22s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--cr);color:var(--dk);line-height:1.6;height:100vh;overflow:hidden}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,textarea{font-family:inherit}
+
+/* ── TYPOGRAPHY ────────────────────────────────────────────────────── */
+.dxl{font-family:Georgia,serif;font-size:clamp(2.4rem,4vw,4rem);line-height:1.08;letter-spacing:-.025em}
+.dlg{font-family:Georgia,serif;font-size:clamp(1.7rem,2.8vw,2.7rem);line-height:1.14;letter-spacing:-.02em}
+.dmd{font-family:Georgia,serif;font-size:clamp(1.25rem,2vw,1.85rem);line-height:1.25;letter-spacing:-.015em}
+.tlg{font-size:1.0625rem;line-height:1.72}
+.tsm{font-size:.875rem} .txs{font-size:.75rem} .mu{color:var(--mu)}
+.cv{color:var(--v)} .fw6{font-weight:600} .fw7{font-weight:700}
+
+/* ── NAV ───────────────────────────────────────────────────────────── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;
+  align-items:center;justify-content:space-between;padding:0 2rem;height:62px;
+  background:rgba(246,243,238,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--bo)}
+.nav-logo{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+.nav-mark{width:30px;height:30px;background:var(--v);border-radius:50%;
+  display:flex;align-items:center;justify-content:center}
+.nav-wm{font-family:Georgia,serif;font-size:1.2rem;letter-spacing:-.02em}
+.nav-pills{display:flex;align-items:center;gap:.2rem;background:var(--wh);
+  border:1px solid var(--bo);border-radius:var(--rp);padding:.2rem}
+.np{padding:.38rem .8rem;font-size:.77rem;font-weight:500;color:var(--mu);
+  border-radius:var(--rp);cursor:pointer;transition:var(--tr);white-space:nowrap}
+.np:hover{color:var(--dk);background:var(--cr)}
+.np.on{background:var(--v);color:var(--wh)}
+.nav-user{display:flex;align-items:center;gap:.65rem}
+.nav-name{font-size:.82rem;font-weight:500;color:var(--mu)}
+.nav-cta{background:var(--dk);color:var(--wh);padding:.48rem 1.2rem;
+  border-radius:var(--rp);font-size:.85rem;font-weight:500;transition:var(--tr);cursor:pointer}
+.nav-cta:hover{background:var(--v)}
+.nav-logout{font-size:.78rem;color:var(--mu);cursor:pointer;transition:var(--tr)}
+.nav-logout:hover{color:var(--dk)}
+.nav-login{font-size:.82rem;font-weight:500;color:var(--dk);cursor:pointer;
+  padding:.38rem .85rem;border-radius:var(--rp);border:1.5px solid var(--bo);
+  transition:var(--tr);background:transparent}
+.nav-login:hover{border-color:var(--v);color:var(--v)}
+.font-ctrl{display:flex;align-items:center;gap:.15rem;background:var(--wh);
+  border:1px solid var(--bo);border-radius:var(--rp);padding:.18rem .28rem}
+.fc-btn{padding:.22rem .48rem;border-radius:var(--rp);font-size:.72rem;font-weight:600;
+  color:var(--mu);transition:var(--tr);line-height:1}
+.fc-btn:hover{background:var(--cr);color:var(--dk)}
+.fc-reset{font-size:.65rem}
+
+/* ── SPA ───────────────────────────────────────────────────────────── */
+.sec{position:fixed;top:62px;left:0;right:0;bottom:0;overflow-y:auto;
+  opacity:0;pointer-events:none;transition:opacity .3s ease}
+.sec.on{opacity:1;pointer-events:all}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.sec.on .a1{animation:fu .45s ease both .04s}
+.sec.on .a2{animation:fu .45s ease both .11s}
+.sec.on .a3{animation:fu .45s ease both .19s}
+.sec.on .a4{animation:fu .45s ease both .28s}
+.sec.on .a5{animation:fu .45s ease both .37s}
+
+/* ── BUTTONS ───────────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.4rem;
+  border-radius:var(--rp);font-size:.9rem;font-weight:500;transition:var(--tr);cursor:pointer}
+.bp{background:var(--v);color:var(--wh)}.bp:hover{background:var(--dk);transform:translateY(-1px);box-shadow:var(--sm)}
+.bo2{border:1.5px solid var(--bo);color:var(--dk)}.bo2:hover{border-color:var(--v);color:var(--v)}
+.blg{padding:.85rem 2rem;font-size:.975rem}
+.bsm{padding:.45rem .95rem;font-size:.78rem}
+.chip{padding:.2rem .55rem;border-radius:var(--rp);font-size:.68rem;font-weight:500}
+.cg{background:var(--vp);color:var(--v)}
+.cgold{background:#FFF4E0;color:#B87D28}
+.stars{color:#E8B84B;font-size:.8rem;letter-spacing:.04em}
+
+/* ── ⑦ MI FAMILIAR ──────────────────────────────────────────────────── */
+#familiar{background:var(--cr)}
+.fam-w{max-width:760px;margin:0 auto;padding:2.4rem 3rem}
+.fam-h{margin-bottom:1.8rem}
+.fam-card{background:var(--wh);border:1px solid var(--bo);border-radius:var(--rl);padding:1.5rem;margin-bottom:1.1rem}
+.fam-ct{font-size:.63rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin-bottom:1rem}
+.fam-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.fam-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.42rem}
+.fam-chk{display:flex;align-items:center;gap:.5rem;font-size:.83rem;color:var(--dk);
+  padding:.38rem .55rem;border-radius:var(--rs);cursor:pointer;transition:var(--tr)}
+.fam-chk:hover{background:var(--vp)}
+.fam-chk input{accent-color:var(--v);width:15px;height:15px;flex-shrink:0;cursor:pointer}
+.fam-radio{display:flex;flex-direction:column;gap:.32rem}
+.med-tag{display:flex;align-items:center;justify-content:space-between;
+  background:var(--cr);border:1px solid var(--bo);border-radius:var(--rs);
+  padding:.42rem .75rem;font-size:.82rem}
+.med-del{color:var(--mu);cursor:pointer;font-size:.9rem;transition:var(--tr);background:none;border:none;padding:0}
+.med-del:hover{color:#C0392B}
+
+/* ── MODAL AUTH ────────────────────────────────────────────────────── */
+.modal-bg{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(28,43,34,.55);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;
+}
+.modal-box{
+  background:var(--wh);border-radius:var(--rl);
+  padding:2.2rem;width:100%;max-width:420px;
+  box-shadow:var(--sl);
+}
+.modal-logo{display:flex;align-items:center;gap:.45rem;justify-content:center;margin-bottom:1.5rem}
+.modal-mark{width:36px;height:36px;background:var(--v);border-radius:50%;
+  display:flex;align-items:center;justify-content:center}
+.modal-wm{font-family:Georgia,serif;font-size:1.35rem;letter-spacing:-.02em}
+.modal-tabs{display:flex;border-bottom:1px solid var(--bo);margin-bottom:1.5rem}
+.mtab{flex:1;padding:.65rem;text-align:center;font-size:.88rem;font-weight:500;
+  color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;transition:var(--tr)}
+.mtab.on{color:var(--v);border-bottom-color:var(--v)}
+.form-group{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+.form-label{font-size:.8rem;font-weight:600;color:var(--dk)}
+.form-input{
+  padding:.65rem .9rem;border:1.5px solid var(--bo);border-radius:var(--rm);
+  font-size:.9rem;transition:var(--tr);outline:none;background:var(--cr);
+}
+.form-input:focus{border-color:var(--v);background:var(--wh)}
+.form-btn{
+  width:100%;padding:.8rem;background:var(--v);color:var(--wh);
+  border-radius:var(--rp);font-size:.95rem;font-weight:600;
+  transition:var(--tr);cursor:pointer;border:none;margin-top:.35rem;
+}
+.form-btn:hover{background:var(--dk)}
+.form-error{font-size:.78rem;color:#C0392B;background:#FEF0EF;
+  border-radius:var(--rs);padding:.5rem .75rem;margin-top:.5rem;display:none}
+
+/* ── TOAST ─────────────────────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.6rem;z-index:400;
+  background:var(--dk);color:var(--wh);
+  padding:.7rem 1.2rem;border-radius:var(--rp);
+  font-size:.82rem;font-weight:500;
+  box-shadow:var(--sl);opacity:0;transform:translateY(8px);
+  transition:all .25s ease;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ── FW BADGE + COUNTER ────────────────────────────────────────────── */
+.fw-badge{
+  position:fixed;bottom:1.35rem;left:1.5rem;z-index:199;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border:1px solid var(--bo);border-radius:var(--rp);
+  padding:.32rem .82rem;font-size:.6rem;
+  font-family:'Courier New',monospace;color:var(--mu);
+  letter-spacing:.04em;text-transform:uppercase;pointer-events:none;
+  display:none;max-width:640px;
+}
+.nav-ctr{
+  position:fixed;bottom:1.35rem;right:1.6rem;z-index:199;
+  font-size:.7rem;color:var(--mu);letter-spacing:.06em;
+  background:rgba(246,243,238,.9);border:1px solid var(--bo);
+  border-radius:var(--rp);padding:.3rem .75rem;pointer-events:none;
+}
+
+/* ── ① HOME ─────────────────────────────────────────────────────────── */
+#home{background:var(--cr)}
+.hw{min-height:calc(100vh - 62px);display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;gap:2rem;padding:3.5rem 4rem 2.5rem;max-width:1200px;margin:0 auto}
+
+/* cómo funciona */
+.home-como{background:var(--wh);padding:5rem 4rem}
+.home-como-inner{max-width:1100px;margin:0 auto}
+.home-section-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--v);margin-bottom:.6rem}
+.home-section-title{font-family:Georgia,serif;font-size:clamp(1.6rem,2.8vw,2.4rem);
+  letter-spacing:-.02em;color:var(--dk);margin-bottom:3rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.step{display:flex;flex-direction:column;align-items:flex-start;gap:1rem}
+.step-num{width:52px;height:52px;border-radius:50%;background:var(--v);color:var(--wh);
+  font-family:Georgia,serif;font-size:1.3rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-img{width:100%;height:200px;border-radius:var(--rl);overflow:hidden;margin-bottom:.5rem;
+  box-shadow:0 4px 18px rgba(28,43,34,.12)}
+.step-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.step-img:hover img{transform:scale(1.04)}
+.step-t{font-size:1.05rem;font-weight:700;color:var(--dk)}
+.step-d{font-size:.9rem;color:var(--mu);line-height:1.7}
+
+/* por qué tranquila */
+.home-why{background:var(--dk);padding:5rem 4rem}
+.home-why-inner{max-width:1100px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.why-img{border-radius:var(--rl);overflow:hidden;height:420px;
+  background:linear-gradient(160deg,#1C3D2A 0%,#2C5240 60%,#3A6650 100%);
+  display:flex;align-items:center;justify-content:center;position:relative}
+.why-img-inner{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:2rem;width:100%}
+.why-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--rm);padding:1.2rem;color:var(--wh);text-align:center}
+.why-card-i{font-size:2.2rem;margin-bottom:.5rem}
+.why-card-t{font-size:.82rem;font-weight:600}
+.why-list{display:flex;flex-direction:column;gap:1.4rem}
+.why-item{display:flex;gap:1rem;align-items:flex-start}
+.why-icon{width:44px;height:44px;border-radius:var(--rs);background:rgba(58,102,80,.25);
+  border:1px solid rgba(58,102,80,.4);display:flex;align-items:center;
+  justify-content:center;font-size:1.3rem;flex-shrink:0}
+.why-t{font-size:1rem;font-weight:600;color:var(--wh);margin-bottom:.28rem}
+.why-d{font-size:.85rem;color:rgba(255,255,255,.55);line-height:1.65}
+
+/* testimonios */
+.home-test{background:var(--cr);padding:5rem 4rem}
+.home-test-inner{max-width:1100px;margin:0 auto}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2.5rem}
+.tcard{background:var(--wh);border:1px solid var(--bo);border-radius:var(--rl);
+  padding:1.8rem;display:flex;flex-direction:column;gap:1.1rem;transition:var(--tr)}
+.tcard:hover{transform:translateY(-3px);box-shadow:var(--sl)}
+.tquote{font-size:.95rem;color:var(--dk);line-height:1.75;font-style:italic;flex:1}
+.tquote::before{content:'"';font-family:Georgia,serif;font-size:2.5rem;
+  color:var(--vm);line-height:.5;display:block;margin-bottom:.5rem}
+.tauthor{display:flex;align-items:center;gap:.75rem}
+.tav{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-family:Georgia,serif;font-size:.95rem;color:var(--wh);flex-shrink:0}
+.tname{font-size:.88rem;font-weight:700;color:var(--dk)}
+.trole{font-size:.74rem;color:var(--mu)}
+
+/* ── RECONOCIMIENTO (Etapa 1) ────────────────────────────────────────── */
+.home-reconoc{background:var(--wh);padding:5rem 4rem}
+.guias-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin:2.5rem 0}
+.guia-card{border:1px solid var(--bo);border-radius:var(--rl);padding:1.5rem;
+  display:flex;flex-direction:column;gap:.65rem;transition:var(--tr);background:var(--cr)}
+.guia-card:hover{border-color:var(--v);box-shadow:var(--sm);transform:translateY(-2px)}
+.guia-etapa{display:inline-flex;width:fit-content;background:var(--vp);color:var(--v);
+  font-size:.67rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:.22rem .65rem;border-radius:var(--rp)}
+.guia-icon{font-size:2rem;line-height:1}
+.guia-t{font-size:.97rem;font-weight:700;color:var(--dk);line-height:1.4}
+.guia-d{font-size:.82rem;color:var(--mu);line-height:1.6;flex:1}
+.guia-link{font-size:.82rem;font-weight:600;color:var(--v);text-decoration:none;
+  display:inline-flex;align-items:center;margin-top:.25rem;gap:.2rem}
+.guia-link:hover{text-decoration:underline}
+.quiz-banner{background:linear-gradient(130deg,var(--dk) 0%,#243d2e 100%);
+  border-radius:var(--rl);padding:2.25rem 2.5rem;display:flex;
+  align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.quiz-label{display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);
+  font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:.24rem .72rem;border-radius:var(--rp);margin-bottom:.7rem;width:fit-content}
+.quiz-t{font-family:Georgia,serif;font-size:1.45rem;color:var(--wh);
+  letter-spacing:-.02em;margin-bottom:.5rem;line-height:1.25}
+.quiz-d{font-size:.88rem;color:rgba(255,255,255,.6);line-height:1.72;max-width:480px}
+.quiz-cta-btn{background:var(--d);color:#fff;border:none;
+  padding:.9rem 2.1rem;border-radius:var(--rp);font-size:.93rem;font-weight:700;
+  cursor:pointer;white-space:nowrap;font-family:inherit;flex-shrink:0;
+  transition:var(--tr);box-shadow:0 4px 20px rgba(0,0,0,.28)}
+.quiz-cta-btn:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,0,0,.34)}
+/* quiz modal */
+.quiz-ov{position:fixed;inset:0;background:rgba(10,20,15,.55);backdrop-filter:blur(5px);
+  z-index:300;display:none;align-items:center;justify-content:center}
+.quiz-ov.open{display:flex}
+.quiz-box{background:#fff;border-radius:20px;padding:2.25rem 2.5rem;
+  max-width:520px;width:92%;max-height:90vh;overflow-y:auto;
+  box-shadow:0 28px 80px rgba(0,0,0,.22)}
+.quiz-prog-bar{height:4px;background:var(--bo);border-radius:4px;margin-bottom:2rem}
+.quiz-prog-fill{height:100%;background:var(--v);border-radius:4px;transition:width .35s ease}
+.quiz-step{display:none}
+.quiz-step.on{display:block}
+.quiz-q{font-family:Georgia,serif;font-size:1.15rem;color:var(--dk);
+  line-height:1.45;margin-bottom:1.4rem;letter-spacing:-.01em}
+.quiz-opts{display:flex;flex-direction:column;gap:.6rem}
+.quiz-opt{display:flex;align-items:center;gap:.85rem;padding:.85rem 1.1rem;
+  border:1.5px solid var(--bo);border-radius:var(--rm);cursor:pointer;
+  transition:var(--tr);font-size:.9rem;color:var(--dk);background:var(--cr);user-select:none}
+.quiz-opt:hover{border-color:var(--v);background:var(--vp)}
+.quiz-opt.sel{border-color:var(--v);background:var(--vp);font-weight:600}
+.quiz-opt-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--bo);
+  flex-shrink:0;transition:var(--tr);display:flex;align-items:center;justify-content:center}
+.quiz-opt.sel .quiz-opt-dot{background:var(--v);border-color:var(--v)}
+.quiz-opt.sel .quiz-opt-dot::after{content:'';display:block;width:7px;height:7px;
+  background:#fff;border-radius:50%}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.75rem}
+.quiz-back{background:none;border:1.5px solid var(--bo);color:var(--mu);
+  padding:.55rem 1.2rem;border-radius:var(--rp);font-size:.84rem;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:var(--tr)}
+.quiz-back:hover{border-color:var(--dk);color:var(--dk)}
+.quiz-next{background:var(--v);color:#fff;border:none;
+  padding:.6rem 1.6rem;border-radius:var(--rp);font-size:.88rem;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:var(--tr);opacity:.45;pointer-events:none}
+.quiz-next.actv{opacity:1;pointer-events:auto}
+.quiz-next.actv:hover{background:#2d5440}
+.quiz-counter{font-size:.76rem;color:var(--mu)}
+/* quiz resultado */
+.quiz-result{text-align:center}
+.quiz-res-icon{font-size:3rem;margin-bottom:.75rem}
+.quiz-res-t{font-family:Georgia,serif;font-size:1.35rem;color:var(--dk);margin-bottom:.5rem}
+.quiz-res-d{font-size:.88rem;color:var(--mu);line-height:1.7;margin-bottom:1.5rem}
+.quiz-res-badge{display:inline-block;background:var(--vp);color:var(--v);
+  font-weight:700;font-size:.82rem;padding:.4rem 1rem;border-radius:var(--rp);margin-bottom:1.5rem}
+.quiz-contact-form{display:flex;flex-direction:column;gap:.75rem;text-align:left;
+  background:var(--cr);border:1px solid var(--bo);border-radius:var(--rm);padding:1.25rem}
+.quiz-contact-form label{font-size:.76rem;font-weight:700;color:var(--mu);
+  text-transform:uppercase;letter-spacing:.05em}
+.quiz-contact-form input{width:100%;border:1.5px solid var(--bo);border-radius:var(--rs);
+  padding:.6rem .85rem;font-size:.9rem;font-family:inherit;outline:none;
+  transition:border-color .18s;background:#fff;color:var(--dk)}
+.quiz-contact-form input:focus{border-color:var(--v)}
+.quiz-submit{width:100%;background:var(--v);color:#fff;border:none;
+  padding:.78rem;border-radius:var(--rs);font-size:.93rem;font-weight:700;
+  cursor:pointer;font-family:inherit;margin-top:.25rem;transition:var(--tr)}
+.quiz-submit:hover{background:#2d5440}
+/* galería fotos */
+.home-gallery{padding:0;overflow:hidden}
+.gallery-strip{display:grid;grid-template-columns:repeat(3,1fr);height:260px}
+.gal-item{overflow:hidden;position:relative}
+.gal-item img{width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .5s ease;filter:brightness(.88) saturate(1.05)}
+.gal-item:hover img{transform:scale(1.06);filter:brightness(.95) saturate(1.1)}
+.gal-item::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 55%,rgba(28,43,34,.38))}
+
+/* CTA final */
+.home-cta{background:var(--v);padding:5rem 4rem;text-align:center}
+.home-cta-inner{max-width:620px;margin:0 auto}
+.home-cta h2{font-family:Georgia,serif;font-size:clamp(1.8rem,3vw,2.6rem);
+  color:var(--wh);letter-spacing:-.02em;margin-bottom:1rem;line-height:1.2}
+.home-cta p{font-size:1rem;color:rgba(255,255,255,.72);line-height:1.7;margin-bottom:2rem}
+.home-cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.home-cta .cubtn{font-size:.95rem;padding:.9rem 2.2rem}
+.home-cta .btn-outline-w{display:inline-flex;align-items:center;gap:.4rem;
+  border:2px solid rgba(255,255,255,.5);color:var(--wh);padding:.9rem 2.2rem;
+  border-radius:var(--rp);font-size:.95rem;font-weight:600;cursor:pointer;
+  transition:var(--tr);background:transparent}
+.home-cta .btn-outline-w:hover{border-color:var(--wh);background:rgba(255,255,255,.1)}
+.hc{display:flex;flex-direction:column;gap:1.55rem}
+.ey{display:inline-flex;align-items:center;gap:.5rem;background:var(--vp);color:var(--v);
+  padding:.3rem .8rem;border-radius:var(--rp);font-size:.74rem;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;width:fit-content}
+.edot{width:6px;height:6px;background:var(--v);border-radius:50%;animation:pd 2.6s ease-in-out infinite}
+@keyframes pd{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+.hstats{display:flex;gap:2rem;padding-top:.9rem;border-top:1px solid var(--bo)}
+.hsn{font-family:Georgia,serif;font-size:1.6rem;line-height:1}
+.hsl{font-size:.72rem;color:var(--mu)}
+
+.hv{display:flex;align-items:center;justify-content:center;position:relative}
+.hsvg{position:relative;width:340px;height:340px}
+.hr2{position:absolute;top:50%;left:50%;border-radius:50%;border:1.5px solid var(--vp);
+  animation:br 5.5s ease-in-out infinite;transform:translate(-50%,-50%)}
+.hr2:nth-child(1){width:340px;height:340px;animation-delay:0s}
+.hr2:nth-child(2){width:262px;height:262px;animation-delay:.7s;border-color:rgba(107,158,128,.28)}
+.hr2:nth-child(3){width:184px;height:184px;animation-delay:1.4s;border-color:rgba(107,158,128,.45)}
+@keyframes br{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.55}
+  50%{transform:translate(-50%,-50%) scale(1.035);opacity:1}}
+.hctr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:118px;height:118px;background:var(--v);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 14px rgba(58,102,80,.1),0 0 0 28px rgba(58,102,80,.05)}
+.fc2{position:absolute;background:var(--wh);border:1px solid var(--bo);border-radius:var(--rm);
+  padding:.6rem .85rem;box-shadow:var(--sm);display:flex;align-items:center;gap:.5rem;
+  font-size:.74rem;font-weight:500;white-space:nowrap}
+.fc2-i{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.fc2:nth-child(5){top:15%;right:0;animation:fa 6s ease-in-out infinite}
+.fc2:nth-child(6){bottom:100px;left: -48px;animation:fb 7s ease-in-out infinite .5s}
+.fc2:nth-child(7){top:50%;right: -100px;animation:fc 8s ease-in-out infinite 1s}
+@keyframes fa{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes fb{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@keyframes fc{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 6px))}}
+
+/* ── ② CATÁLOGO ──────────────────────────────────────────────────────── */
+#catalogo{background:var(--wh)}
+.cat{max-width:1060px;margin:0 auto;padding:2.6rem 3rem}
+.cat-h{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:1.35rem;flex-wrap:wrap;gap:1rem}
+.sbar{display:flex;align-items:center;gap:.6rem;background:var(--cr);border:1.5px solid var(--bo);
+  border-radius:var(--rp);padding:.52rem 1.1rem;font-size:.83rem;color:var(--mu);min-width:240px}
+.frow{display:flex;gap:.42rem;flex-wrap:wrap;margin-bottom:1.35rem}
+.fch{padding:.34rem .8rem;border:1.5px solid var(--bo);border-radius:var(--rp);font-size:.74rem;
+  color:var(--mu);cursor:pointer;transition:var(--tr)}
+.fch:hover,.fch.on{border-color:var(--v);color:var(--v);background:var(--vp)}
+.fch.on{font-weight:600}
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:1.05rem}
+.cc2{background:var(--cr);border:1px solid var(--bo);border-radius:var(--rl);
+  padding:1.35rem;display:flex;gap:1.1rem;cursor:pointer;transition:var(--tr)}
+.cc2:hover{border-color:var(--vm);box-shadow:var(--sm);transform:translateY(-2px)}
+.av{width:66px;height:66px;border-radius:50%;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;font-family:Georgia,serif;font-size:1.15rem;
+  color:var(--wh);position:relative}
+.av::after{content:'✓';position:absolute;bottom:0;right:0;width:18px;height:18px;
+  background:var(--v);color:white;border-radius:50%;border:2px solid white;
+  display:flex;align-items:center;justify-content:center;font-size:.5rem;font-weight:700}
+.cc-name{font-size:.95rem;font-weight:600}
+.cc-sp{font-size:.77rem;color:var(--mu);margin:.18rem 0}
+.cc-tags2{display:flex;gap:.32rem;flex-wrap:wrap;margin-top:.6rem}
+.cc-ft{display:flex;align-items:center;justify-content:space-between;margin-top:.6rem}
+.cc-zo{font-size:.7rem;color:var(--mu)}
+/* loading state */
+.loading{text-align:center;padding:3rem;color:var(--mu);font-size:.9rem}
+
+/* ── ③ PERFIL ────────────────────────────────────────────────────────── */
+#perfil{background:var(--cr)}
+.pfw{max-width:1020px;margin:0 auto;padding:2.3rem 3rem;
+  display:grid;grid-template-columns:295px 1fr;gap:2.1rem}
+.pfs{position:sticky;top:1rem;align-self:start}
+.pfc{background:var(--wh);border:1px solid var(--bo);border-radius:var(--rl);padding:1.7rem;text-align:center}
+.pfav{width:90px;height:90px;border-radius:50%;margin:0 auto .85rem;
+  display:flex;align-items:center;justify-content:center;
+  font-family:Georgia,serif;font-size:1.75rem;color:var(--wh)}
+.vbadge{display:inline-flex;align-items:center;gap:.3rem;background:var(--vp);color:var(--v);
+  padding:.26rem .68rem;border-radius:var(--rp);font-size:.68rem;font-weight:700;margin-bottom:.8rem}
+.pfvs{display:flex;flex-direction:column;gap:.42rem;margin:1rem 0;text-align:left}
+.vi{display:flex;align-items:center;gap:.52rem;font-size:.77rem}
+.vc{width:17px;height:17px;background:var(--v);color:var(--wh);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.52rem;font-weight:700;flex-shrink:0}
+.pfp{background:var(--cr);border-radius:var(--rm);padding:.85rem;margin:1rem 0}
+.pfpn{font-family:Georgia,serif;font-size:1.75rem;line-height:1}
+.pfpl{font-size:.68rem;color:var(--mu);margin-top:.2rem}
+.pfmain{display:flex;flex-direction:column;gap:1.2rem}
+.cs{background:var(--wh);border:1px solid var(--bo);border-radius:var(--rl);padding:1.35rem}
+.cst{font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin-bottom:.8rem}
+.avail{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem}
+.avd .avl{font-size:.6rem;color:var(--mu);margin-bottom:.28rem;text-align:center}
+.avb{height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700}
+.avyes{background:var(--vp);color:var(--v)}.avno{background:var(--cd);color:var(--mu)}
+.rv{padding:.85rem 0;border-bottom:1px solid var(--cd)}
+.rv:last-child{border-bottom:none;padding-bottom:0}
+.rvh{display:flex;align-items:center;gap:.65rem;margin-bottom:.42rem}
+.rvav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.62rem;color:var(--wh);flex-shrink:0}
+.rvn{font-size:.82rem;font-weight:600}
+.rvd{font-size:.65rem;color:var(--mu)}
+.rvt{font-size:.77rem;color:var(--mu);line-height:1.65}
+
+/* solicitud form */
+.solic-form{display:flex;flex-direction:column;gap:.7rem;margin-top:1rem}
+.solic-ta{padding:.65rem .9rem;border:1.5px solid var(--bo);border-radius:var(--rm);
+  font-size:.88rem;resize:vertical;min-height:80px;outline:none;transition:var(--tr)}
+.solic-ta:focus{border-color:var(--v)}
+
+/* ── ④ PANEL ─────────────────────────────────────────────────────────── */
+#panel{background:var(--dk)}
+.pl{display:grid;grid-template-columns:224px 1fr;height:calc(100vh - 62px)}
+.ps{background:#0F1A12;padding:1.25rem .85rem;display:flex;flex-direction:column;
+  gap:.18rem;border-right:1px solid rgba(255,255,255,.06);overflow-y:auto}
+.pss{padding:.3rem .62rem;font-size:.58rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.22);margin-top:.85rem}
+.pss:first-child{margin-top:0}
+.pni{display:flex;align-items:center;gap:.6rem;padding:.52rem .62rem;
+  border-radius:var(--rs);font-size:.77rem;color:rgba(255,255,255,.48);cursor:pointer;transition:var(--tr)}
+.pni:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.78)}
+.pni.on{background:rgba(58,102,80,.28);color:#8FB896}
+.pni-i{font-size:.8rem;width:17px;text-align:center}
+.ftag{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--rm);padding:.62rem;display:flex;align-items:center;gap:.62rem;margin-bottom:.82rem}
+.fav2{width:32px;height:32px;background:var(--v);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;
+  font-size:.8rem;color:white;flex-shrink:0}
+.fn{font-size:.77rem;font-weight:600;color:rgba(255,255,255,.85)}
+.fs{font-size:.65rem;color:#6B9E80}
+.pm{background:#182B1F;overflow-y:auto;padding:1.7rem;display:flex;flex-direction:column;gap:1.2rem}
+.pmh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.pmt{font-family:Georgia,serif;font-size:1.35rem;color:rgba(255,255,255,.9)}
+.pmd{font-size:.77rem;color:rgba(255,255,255,.3);margin-top:.18rem}
+.srv{background:rgba(58,102,80,.14);border:1px solid rgba(58,102,80,.32);
+  border-radius:var(--rm);padding:.85rem 1.05rem;display:flex;align-items:center;gap:.85rem}
+.sdot{width:8px;height:8px;background:#6B9E80;border-radius:50%;
+  animation:bl 2s ease-in-out infinite;flex-shrink:0}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.35}}
+.sin{font-size:.82rem;font-weight:600;color:rgba(255,255,255,.85)}
+.sid{font-size:.68rem;color:rgba(255,255,255,.38);margin-top:.14rem}
+.sih{font-size:.7rem;color:#6B9E80;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem}
+.kpi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--rm);padding:1.05rem}
+.kpi.al{border-color:rgba(196,154,80,.38);background:rgba(196,154,80,.07)}
+.kpiv{font-family:Georgia,serif;font-size:1.6rem;color:rgba(255,255,255,.9);line-height:1;margin-bottom:.28rem}
+.kpi.al .kpiv{color:var(--d)}
+.kpil{font-size:.68rem;color:rgba(255,255,255,.38)}
+.pg2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.pw{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:var(--rm);padding:1.05rem}
+.pwt{font-size:.61rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:rgba(255,255,255,.28);margin-bottom:.82rem}
+.bi{display:flex;gap:.62rem;padding:.52rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.bi:last-child{border-bottom:none}
+.bit{font-size:.65rem;color:rgba(255,255,255,.22);min-width:40px;padding-top:2px}
+.bix{font-size:.77rem;color:rgba(255,255,255,.6);line-height:1.55}
+.mi{display:flex;align-items:center;justify-content:space-between;
+  padding:.52rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.mi:last-child{border-bottom:none}
+.min{font-size:.77rem;color:rgba(255,255,255,.72)}
+.mit{font-size:.65rem;color:rgba(255,255,255,.32)}
+.mist{padding:.17rem .52rem;border-radius:var(--rp);font-size:.62rem;font-weight:700}
+.ok{background:rgba(58,102,80,.25);color:#8FB896}
+.pend{background:rgba(196,154,80,.22);color:var(--d)}
+/* nueva entrada bitácora */
+.bi-add{display:flex;gap:.5rem;margin-top:.85rem}
+.bi-inp{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--rs);padding:.52rem .75rem;font-size:.78rem;color:rgba(255,255,255,.85);
+  outline:none;transition:var(--tr)}
+.bi-inp:focus{border-color:#6B9E80;background:rgba(255,255,255,.1)}
+.bi-btn{background:var(--v);color:white;padding:.52rem .9rem;border-radius:var(--rs);
+  font-size:.77rem;font-weight:600;cursor:pointer;transition:var(--tr);border:none;white-space:nowrap}
+.bi-btn:hover{background:#2C5240}
+
+/* ── ⑤ PRECIOS ───────────────────────────────────────────────────────── */
+#precios{background:var(--cr)}
+.prw{max-width:940px;margin:0 auto;padding:2.5rem 3rem;text-align:center}
+.prh{margin-bottom:2.35rem}
+.prg{display:grid;grid-template-columns:repeat(3,1fr);gap:1.05rem;text-align:left}
+.plan{background:var(--wh);border:1.5px solid var(--bo);border-radius:var(--rl);
+  padding:1.75rem 1.55rem;position:relative;transition:var(--tr)}
+.plan:hover{transform:translateY(-3px);box-shadow:var(--sl)}
+.plan.ft{border-color:var(--v)}
+.plan.dk2{background:var(--dk);border-color:var(--dk)}
+.plbadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  background:var(--v);color:var(--wh);padding:.2rem .78rem;border-radius:var(--rp);
+  font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.plbadge.g{background:var(--d)}
+.pln{font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--mu);margin-bottom:.4rem}
+.plan.dk2 .pln{color:rgba(255,255,255,.38)}
+.plp{display:flex;align-items:baseline;gap:.2rem;margin-bottom:.28rem}
+.pla{font-family:Georgia,serif;font-size:2.25rem;line-height:1;color:var(--dk)}
+.plan.dk2 .pla{color:var(--wh)}
+.plper{font-size:.76rem;color:var(--mu)}
+.plan.dk2 .plper{color:rgba(255,255,255,.32)}
+.pldesc{font-size:.77rem;color:var(--mu);margin-bottom:1.25rem;line-height:1.6}
+.plan.dk2 .pldesc{color:rgba(255,255,255,.42)}
+.plfs{display:flex;flex-direction:column;gap:.52rem;margin-bottom:1.5rem}
+.plf{display:flex;align-items:flex-start;gap:.52rem;font-size:.77rem;color:var(--dk)}
+.plan.dk2 .plf{color:rgba(255,255,255,.72)}
+.fi{color:var(--v);flex-shrink:0;margin-top:1px}
+.fi.off{color:var(--mu)}
+.plan.dk2 .fi{color:var(--vm)}
+.plbtn{width:100%;padding:.72rem;border-radius:var(--rp);font-size:.83rem;
+  font-weight:600;cursor:pointer;transition:var(--tr);border:none}
+.pbo{border:1.5px solid var(--bo);color:var(--dk);background:transparent}
+.pbo:hover{border-color:var(--v);color:var(--v)}
+.pbp{background:var(--v);color:var(--wh)}.pbp:hover{background:var(--dk)}
+.pbg{background:var(--d);color:var(--wh)}.pbg:hover{background:#a87d3a}
+.prnota{margin-top:1.65rem;font-size:.76rem;color:var(--mu);
+  display:flex;align-items:center;justify-content:center;gap:.42rem}
+
+/* ── ⑥ PORTAL CUIDADOR ──────────────────────────────────────────────── */
+#cuidador{background:var(--v)}
+.cuw{max-width:1060px;margin:0 auto;padding:3rem;
+  display:grid;grid-template-columns:1fr 1fr;gap:3.2rem;
+  align-items:center;min-height:calc(100vh - 62px)}
+.cuey{display:inline-flex;align-items:center;gap:.42rem;background:rgba(255,255,255,.16);
+  color:rgba(255,255,255,.92);padding:.28rem .78rem;border-radius:var(--rp);
+  font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.25rem}
+.cut{font-family:Georgia,serif;font-size:clamp(1.85rem,3vw,2.65rem);line-height:1.16;
+  letter-spacing:-.02em;color:var(--wh);margin-bottom:.85rem}
+.cus{font-size:.98rem;color:rgba(255,255,255,.68);line-height:1.72;margin-bottom:1.9rem}
+.cubtn{display:inline-flex;align-items:center;gap:.45rem;background:var(--wh);
+  color:var(--v);padding:.8rem 1.85rem;border-radius:var(--rp);
+  font-size:.9rem;font-weight:700;transition:var(--tr);cursor:pointer;border:none}
+.cubtn:hover{background:var(--cr);transform:translateY(-1px);box-shadow:var(--sm)}
+.custats{display:flex;gap:2.1rem;padding-top:1.7rem;border-top:1px solid rgba(255,255,255,.16);margin-top:1.8rem}
+.cusn{font-family:Georgia,serif;font-size:1.8rem;color:var(--wh);line-height:1}
+.cusl{font-size:.68rem;color:rgba(255,255,255,.48);margin-top:.18rem}
+.bens{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.ben{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(8px);border-radius:var(--rl);padding:1.35rem;
+  color:var(--wh);transition:var(--tr)}
+.ben:hover{background:rgba(255,255,255,.17);transform:translateY(-2px)}
+.beni{width:36px;height:36px;background:rgba(255,255,255,.16);border-radius:var(--rs);
+  display:flex;align-items:center;justify-content:center;font-size:1.15rem;margin-bottom:.6rem}
+.bent{font-size:.88rem;font-weight:600;margin-bottom:.32rem}
+.bend{font-size:.75rem;color:rgba(255,255,255,.58);line-height:1.6}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+<!-- ── MODAL DE AUTENTICACIÓN ─────────────────────────────────────────── -->
+<div class="modal-bg" id="authModal">
+  <div class="modal-box">
+    <div class="modal-logo">
+      <div class="modal-mark">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M9 2C9 2 3 5 3 10C3 14 5.8 15.5 9 15.5C12.2 15.5 15 14 15 10C15 5 9 2 9 2Z" fill="white" opacity=".95"/>
+        </svg>
+      </div>
+      <span class="modal-wm">tranquila</span>
+    </div>
+    <div class="modal-tabs">
+      <div class="mtab on" id="tabLogin" onclick="switchTab('login')">Iniciar sesión</div>
+      <div class="mtab"    id="tabReg"   onclick="switchTab('register')">Crear cuenta</div>
+    </div>
+
+    <!-- Login -->
+    <div id="formLogin">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="loginEmail" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" type="password" id="loginPass" placeholder="••••••••">
+      </div>
+      <div class="form-error" id="loginErr"></div>
+      <button class="form-btn" onclick="doLogin()">Entrar</button>
+      <p class="txs mu" style="text-align:center;margin-top:.85rem">
+        ¿No tienes cuenta? <span style="color:var(--v);cursor:pointer;font-weight:600" onclick="switchTab('register')">Regístrate gratis</span>
+      </p>
+    </div>
+
+    <!-- Register -->
+    <div id="formRegister" style="display:none">
+      <!-- Selector de rol -->
+      <div class="form-group">
+        <label class="form-label">¿Cuál es tu rol?</label>
+        <div style="display:flex;gap:.6rem;margin-top:.35rem">
+          <label id="regRolFam" style="flex:1;display:flex;align-items:center;gap:.5rem;border:1.5px solid var(--v);border-radius:8px;padding:.55rem .75rem;cursor:pointer;font-size:.84rem;font-weight:600;color:var(--v);background:#E6F1FB;transition:.15s">
+            <input type="radio" name="regRol" value="familia" checked style="accent-color:var(--v)"> 👨‍👩‍👧 Busco cuidador
+          </label>
+          <label id="regRolCui" style="flex:1;display:flex;align-items:center;gap:.5rem;border:1.5px solid #e2e8f0;border-radius:8px;padding:.55rem .75rem;cursor:pointer;font-size:.84rem;font-weight:600;color:#6b7280;background:#fff;transition:.15s">
+            <input type="radio" name="regRol" value="cuidador" style="accent-color:#0F6E56"> 👩‍⚕️ Soy cuidador/a
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tu nombre completo</label>
+        <input class="form-input" type="text" id="regNombre" placeholder="María Segovia">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="regEmail" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" type="password" id="regPass" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="form-error" id="regErr"></div>
+      <button class="form-btn" onclick="doRegister()">Crear cuenta</button>
+      <p class="txs mu" style="text-align:center;margin-top:.85rem">
+        ¿Ya tienes cuenta? <span style="color:var(--v);cursor:pointer;font-weight:600" onclick="switchTab('login')">Inicia sesión</span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ── NAV ───────────────────────────────────────────────────────────── -->
+<nav class="nav">
+  <div class="nav-logo" onclick="go('home')">
+    <div class="nav-mark">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 1.5C8 1.5 2 4.5 2 9C2 13 4.8 14.5 8 14.5C11.2 14.5 14 13 14 9C14 4.5 8 1.5 8 1.5Z" fill="white" opacity=".95"/>
+      </svg>
+    </div>
+    <span class="nav-wm">tranquila</span>
+  </div>
+  <div class="nav-pills">
+    <span class="np on" data-s="home"     onclick="go('home')">Inicio</span>
+    <span class="np"    data-s="catalogo" onclick="go('catalogo')">Cuidadores</span>
+    <span class="np"    data-s="panel"    onclick="go('panel')">Panel Familiar</span>
+    <span class="np"    data-s="familiar" onclick="go('familiar')">Mi Familiar</span>
+    <span class="np"    data-s="precios"  onclick="go('precios')">Planes</span>
+    <span class="np"    data-s="cuidador" onclick="go('cuidador')">Soy Cuidador/a</span>
+  </div>
+  <div class="nav-user">
+    <div class="font-ctrl" title="Tamaño de letra">
+      <button class="fc-btn" onclick="setFontSize(-1)" aria-label="Reducir texto">A−</button>
+      <button class="fc-btn fc-reset" onclick="setFontSize(0)" aria-label="Tamaño normal">A</button>
+      <button class="fc-btn" onclick="setFontSize(1)" aria-label="Aumentar texto">A+</button>
+    </div>
+    <span class="nav-name" id="navName"></span>
+    <a id="navPanel" href="/panel-familia.html" style="display:none;background:#0F6E56;color:#fff;padding:.45rem 1rem;border-radius:999px;font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap">Mi Panel →</a>
+    <span class="nav-logout" id="navLogout" onclick="logout()" style="display:none">Salir</span>
+    <button class="nav-login" id="navLogin" onclick="showAuth()" style="display:none">Iniciar sesión</button>
+    <button class="nav-cta" id="navCta" onclick="go('catalogo')">Encontrar cuidador</button>
+  </div>
+</nav>
+
+<div class="fw-badge" id="fwb"></div>
+<div class="nav-ctr"  id="ctr">1 / 6</div>
+<div class="toast"    id="toast"></div>
+
+<!-- ── ① HOME ─────────────────────────────────────────────────────────── -->
+<section class="sec on" id="home">
+
+  <!-- 1. HERO ──────────────────────────────────────────────────────────── -->
+  <div class="hw">
+    <div class="hc">
+      <div class="hero-badge a1"><div class="hero-dot"></div>Plataforma verificada de cuidado</div>
+      <h1 class="hero-title a2">Cuida a quien más quieres,<br><span class="hl">con quien más confías</span></h1>
+      <p class="hero-sub a3">Cuidadores verificados · Seguimiento en tiempo real · Tu familia coordinada</p>
+      <div class="hero-btns a4">
+        <button class="btn bp blg" onclick="go('catalogo')">Buscar cuidadores →</button>
+        <button class="btn bov blg" onclick="go('cuidador')">Soy cuidador/a</button>
+      </div>
+      <div class="hstats a5">
+        <div>
+          <div class="hstat-val" data-count="247">0</div>
+          <div class="hstat-lbl">cuidadores verificados</div>
+        </div>
+        <div>
+          <div class="hstat-val" data-count="98">0</div>
+          <div class="hstat-lbl">familias activas</div>
+        </div>
+        <div>
+          <div class="hstat-val" data-count="4.9" data-decimals="1">0.0</div>
+          <div class="hstat-lbl">puntuación promedio</div>
+        </div>
+      </div>
+    </div>
+    <div class="hv a3">
+      <div class="hero-img">
+        <img src="img/adultos/fundacion-las-rosas.jpg" alt="Adulto mayor con cuidadora" loading="eager">
+        <div class="hf"><div class="hf-i" style="background:var(--vp)">✓</div><span>Antecedentes verificados</span></div>
+        <div class="hf"><div class="hf-i" style="background:#EAF3DE">🛡</div><span>Seguro incluido</span></div>
+        <div class="hf"><div class="hf-i" style="background:var(--vp)">📊</div><span>Reportes en tiempo real</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. EL PROBLEMA ───────────────────────────────────────────────────── -->
+  <div class="hsec home-problem">
+    <div class="hsec-in">
+      <div class="sec-lbl">¿Te suena familiar?</div>
+      <h2 class="sec-ttl">¿Te suena esto familiar?</h2>
+      <div class="prob-grid">
+        <div class="prob-card">
+          <div class="prob-icon">😰</div>
+          <div class="prob-q">¿Tomó los medicamentos hoy?</div>
+          <div class="prob-d">No saber si tu familiar está bien atendido</div>
+        </div>
+        <div class="prob-card">
+          <div class="prob-icon">📱</div>
+          <div class="prob-q">Pregunté en 4 grupos de WhatsApp para encontrar cuidador</div>
+          <div class="prob-d">El proceso informal agota</div>
+        </div>
+        <div class="prob-card">
+          <div class="prob-icon">😔</div>
+          <div class="prob-q">Mis hermanos no saben qué está pasando</div>
+          <div class="prob-d">La carga recae siempre en una persona</div>
+        </div>
+      </div>
+      <p class="prob-nota">El 78% de las familias encuestadas dijo que encontrar un cuidador confiable es difícil.</p>
+    </div>
+  </div>
+
+  <!-- 2b. RECONOCIMIENTO DE LA NECESIDAD (Etapa 1 pre-compra) ────────── -->
+  <div class="hsec home-reconoc">
+    <div class="hsec-in">
+      <div class="sec-lbl">Etapa 1 · Reconocimiento de la necesidad</div>
+      <h2 class="sec-ttl">¿Cómo saber si tu familiar necesita apoyo profesional?</h2>
+      <p style="font-size:.95rem;color:var(--mu);line-height:1.75;max-width:640px;margin-top:-.8rem">
+        El primer paso es entender qué nivel de cuidado se necesita.
+        Te ayudamos a identificarlo con guías gratuitas y un diagnóstico en 2 minutos.
+      </p>
+
+      <!-- Guías educativas -->
+      <div class="guias-grid">
+        <div class="guia-card">
+          <span class="guia-etapa">Guía gratuita</span>
+          <div class="guia-icon">📋</div>
+          <div class="guia-t">¿Cómo saber si tu padre necesita cuidado?</div>
+          <div class="guia-d">7 señales de alerta que las familias suelen ignorar — y qué hacer ante cada una.</div>
+          <a href="#" class="guia-link" onclick="return false">Leer guía →</a>
+        </div>
+        <div class="guia-card">
+          <span class="guia-etapa">Artículo</span>
+          <div class="guia-icon">🧠</div>
+          <div class="guia-t">Olvidos normales vs. señales de Alzheimer</div>
+          <div class="guia-d">Diferencias clave entre el envejecimiento natural y el deterioro cognitivo que sí requiere apoyo.</div>
+          <a href="#" class="guia-link" onclick="return false">Leer artículo →</a>
+        </div>
+        <div class="guia-card">
+          <span class="guia-etapa">Checklist</span>
+          <div class="guia-icon">✅</div>
+          <div class="guia-t">Lista de verificación: necesidades básicas del adulto mayor</div>
+          <div class="guia-d">Alimentación, movilidad, medicamentos, compañía y más. Descárgala en PDF.</div>
+          <a href="#" class="guia-link" onclick="return false">Descargar gratis →</a>
+        </div>
+      </div>
+
+      <!-- Quiz diagnóstico -->
+      <div class="quiz-banner">
+        <div>
+          <div class="quiz-label">⚡ Gratis · 2 minutos</div>
+          <div class="quiz-t">Diagnóstico de nivel de cuidado</div>
+          <p class="quiz-d">Responde 5 preguntas y descubre qué tipo de apoyo se adapta mejor a la situación de tu familiar. Recibirás un informe personalizado.</p>
+        </div>
+        <button class="quiz-cta-btn" onclick="abrirQuiz()">Hacer el diagnóstico gratuito →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. CÓMO FUNCIONA ─────────────────────────────────────────────────── -->
+  <div class="hsec home-como">
+    <div class="hsec-in">
+      <div class="sec-lbl">Cómo funciona</div>
+      <h2 class="sec-ttl">Tres pasos para tranquilizarte</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-img">
+            <img src="img/adultos/chile-elder-support.png" alt="Busca cuidadores para tu familiar" loading="lazy">
+          </div>
+          <div class="step-num">1</div>
+          <div class="step-t">Busca y filtra</div>
+          <div class="step-d">Por comuna, horario y presupuesto</div>
+        </div>
+        <div class="step">
+          <div class="step-img">
+            <img src="img/adultos/Adulto-Mayor-Valdivia.jpg" alt="Verifica y contrata al cuidador ideal" loading="lazy">
+          </div>
+          <div class="step-num">2</div>
+          <div class="step-t">Verifica y contrata</div>
+          <div class="step-d">Certificados, reseñas, disponibilidad. En 3 clics.</div>
+        </div>
+        <div class="step">
+          <div class="step-img">
+            <img src="img/adultos/adulto-mayor-1.jpg" alt="Monitorea el cuidado en tiempo real" loading="lazy">
+          </div>
+          <div class="step-num">3</div>
+          <div class="step-t">Monitorea en tiempo real</div>
+          <div class="step-d">Reportes diarios y acceso familiar compartido</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MAPA ──────────────────────────────────────────────────────────── -->
+  <div class="hsec home-map">
+    <div class="hsec-in">
+      <div class="sec-lbl">Disponibilidad</div>
+      <h2 class="sec-ttl">Cuidadores disponibles en Santiago</h2>
+      <div class="map-filters">
+        <select class="map-sel" id="mapComuna" onchange="filtrarMapa()">
+          <option value="">Todas las comunas</option>
+          <option>Providencia</option>
+          <option>Las Condes</option>
+          <option>Ñuñoa</option>
+          <option>Santiago Centro</option>
+          <option>Maipú</option>
+          <option>La Florida</option>
+          <option>Vitacura</option>
+          <option>San Miguel</option>
+          <option>Macul</option>
+          <option>Pudahuel</option>
+        </select>
+        <select class="map-sel" id="mapHorario" onchange="filtrarMapa()">
+          <option value="">Cualquier horario</option>
+          <option>Mañana</option>
+          <option>Tarde</option>
+          <option>Noche</option>
+          <option>Día completo</option>
+        </select>
+      </div>
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <!-- 5. POR QUÉ TRANQUILA ─────────────────────────────────────────────── -->
+  <div class="hsec home-why">
+    <div class="hsec-in">
+      <div class="sec-lbl">Por qué elegirnos</div>
+      <h2 class="sec-ttl">La diferencia que siente tu familia.</h2>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon">🛡️</div>
+          <div class="why-t">Verificación real</div>
+          <div class="why-d">Antecedentes, referencias y entrevista antes de publicar el perfil</div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📋</div>
+          <div class="why-t">Reportes diarios</div>
+          <div class="why-d">Qué comió, medicamentos tomados y estado de ánimo. Sin llamar a preguntar.</div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">👨‍👩‍👧</div>
+          <div class="why-t">Panel familiar</div>
+          <div class="why-d">Todos los hermanos ven lo mismo, en tiempo real, sin WhatsApp de por medio</div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🚨</div>
+          <div class="why-t">Botón de emergencia</div>
+          <div class="why-d">Contacto directo con el cuidador/a en segundos (solo Plan Tranquila+)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5b. GALERÍA ─────────────────────────────────────────────────────── -->
+  <div class="home-gallery">
+    <div class="gallery-strip">
+      <div class="gal-item">
+        <img src="img/adultos/calidad-vida-adultos-mayores.jpg" alt="Calidad de vida adultos mayores" loading="lazy">
+      </div>
+      <div class="gal-item">
+        <img src="img/adultos/cuidado-familiar.jpeg" alt="Cuidado con cariño" loading="lazy">
+      </div>
+      <div class="gal-item">
+        <img src="img/adultos/nutricion-cuidado-adultos-mayores-nat100-triple-fibra-1024x536.webp" alt="Nutrición y cuidado" loading="lazy">
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. TESTIMONIOS ───────────────────────────────────────────────────── -->
+  <div class="hsec home-test">
+    <div class="hsec-in">
+      <div class="sec-lbl">Testimonios</div>
+      <h2 class="sec-ttl">Familias que ya encontraron la tranquilidad.</h2>
+      <div class="tgrid">
+        <div class="tcard">
+          <div class="t-stars">★★★★★</div>
+          <p class="tquote">"Antes llamaba 3 veces al día. Ahora veo el reporte y ya sé cómo está mi mamá."</p>
+          <div class="tauthor">
+            <div class="tav" style="background:#5A8A6E">AM</div>
+            <div>
+              <div class="tname">Ana M., 45 años</div>
+              <div class="trole">Las Condes</div>
+            </div>
+          </div>
+        </div>
+        <div class="tcard">
+          <div class="t-stars">★★★★★</div>
+          <p class="tquote">"Encontramos a Rosario en 2 días. Mis hermanos también pueden ver todo lo que pasa."</p>
+          <div class="tauthor">
+            <div class="tav" style="background:#7A6B8A">CS</div>
+            <div>
+              <div class="tname">Carlos S., 42 años</div>
+              <div class="trole">Ñuñoa</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. CTA FINAL ─────────────────────────────────────────────────────── -->
+  <div class="home-cta">
+    <div class="home-cta-inner">
+      <h2>Empieza hoy — el primer mes es gratis</h2>
+      <p>Conecta con cuidadores verificados y coordina el cuidado de tu familiar desde hoy.</p>
+      <div class="home-cta-btns">
+        <button class="cta-main" onclick="showAuth()">Crear cuenta gratis →</button>
+        <button class="cta-sec" onclick="go('cuidador')">¿Eres cuidador/a? Únete aquí →</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ── ② CATÁLOGO ──────────────────────────────────────────────────────── -->
+<section class="sec" id="catalogo">
+  <div class="cat">
+    <div class="cat-h">
+      <div>
+        <h2 class="dmd a1">Encuentra tu cuidador ideal</h2>
+        <p class="tsm mu a1" style="margin-top:.28rem" id="catSubtitle">Cargando cuidadores…</p>
+      </div>
+      <div class="sbar a1"><span>🔍</span><span>Busca por nombre o zona…</span></div>
+    </div>
+    <div class="frow a2">
+      <div class="fch on" onclick="filtrarCuidadores(this,'Todos')">Todos</div>
+      <div class="fch" onclick="filtrarCuidadores(this,'Adultos mayores')">Adultos mayores</div>
+      <div class="fch" onclick="filtrarCuidadores(this,'Alzheimer / Demencia')">Alzheimer / Demencia</div>
+      <div class="fch" onclick="filtrarCuidadores(this,'Post-operatorio')">Post-operatorio</div>
+      <div class="fch" onclick="filtrarCuidadores(this,'Movilidad reducida')">Movilidad reducida</div>
+      <div class="fch" onclick="filtrarCuidadores(this,'Turno noche')">Turno noche</div>
+    </div>
+    <div class="cg2 a3" id="cuidadoresGrid">
+      <div class="loading">Cargando cuidadores desde el servidor…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ③ PERFIL ────────────────────────────────────────────────────────── -->
+<section class="sec" id="perfil">
+  <div class="pfw">
+
+    <!-- Sidebar sticky -->
+    <div class="pfs">
+      <div class="pfc a1">
+
+        <!-- Foto circular -->
+        <div class="pfav" id="pfAv" style="background:#E6F1FB;color:#185FA5">RF</div>
+        <h2 id="pfNombre" style="font-size:1rem;font-weight:600;margin-bottom:.2rem">Rosario Fuentes</h2>
+        <p id="pfSpec" class="tsm mu" style="margin-bottom:.75rem">Cuidadora de adultos mayores</p>
+
+        <!-- Badges horizontales de verificación -->
+        <div class="pf-trust" style="flex-direction:row;flex-wrap:wrap;gap:.4rem">
+          <div class="pf-badge green"><span class="pf-badge-icon">✓</span>Antecedentes verificados</div>
+          <div class="pf-badge green"><span class="pf-badge-icon">✓</span>Referencias comprobadas</div>
+          <div class="pf-badge orange">4 años de experiencia</div>
+        </div>
+
+        <!-- Rating -->
+        <div style="margin:.65rem 0;display:flex;align-items:center;justify-content:center;gap:.4rem">
+          <span class="stars">★★★★★</span>
+          <span id="pfRating"
+                style="font-size:.85rem;color:var(--v);cursor:pointer;font-weight:600"
+                onclick="document.getElementById('resenas').scrollIntoView({behavior:'smooth'})">
+            4.8 · 23 reseñas
+          </span>
+        </div>
+
+        <!-- Estado disponible con punto parpadeante -->
+        <div class="pf-status">
+          <div class="status-dot"></div>
+          Disponible esta semana
+        </div>
+
+        <!-- Tarifa -->
+        <div class="pf-price">
+          <div class="pf-price-n" id="pfPrecio">$6.000</div>
+          <div class="pf-price-l">por hora · pago vía Tranquila</div>
+        </div>
+
+        <!-- Video placeholder -->
+        <div class="pf-video" onclick="toast('Video próximamente disponible')">
+          <span style="font-size:1.4rem">▶</span>
+          <div class="pf-video-t">Video presentación (30 seg) — "Hola, soy Rosario..."</div>
+        </div>
+
+        <!-- Botones CTA -->
+        <div class="hire-btns" id="hireBtns">
+          <button class="hire-btn-main" id="btnContratar" onclick="abrirHireModal()">
+            Contratar a Rosario →
+          </button>
+          <button class="hire-btn-sec" id="btnMensaje" onclick="enviarSolicitudMsg()">
+            💬 Enviar mensaje primero
+          </button>
+        </div>
+
+      </div>
+    </div><!-- /pfs -->
+
+    <!-- Contenido principal -->
+    <div class="pfmain">
+
+      <!-- Bloque 2: Especialidades y certificados -->
+      <div class="cs a2">
+        <div class="cst">Sobre la cuidadora</div>
+        <p class="tsm mu" style="line-height:1.78;margin-bottom:.85rem" id="pfBio">
+          Soy técnica en cuidado del adulto mayor con 4 años de experiencia. Me especializo en acompañamiento emocional, estimulación cognitiva y administración de medicamentos. Me caracteriza la paciencia y el cariño genuino.
+        </p>
+        <div class="spec-pills">
+          <span class="chip chip-blue">Adulto mayor con demencia</span>
+          <span class="chip chip-blue">Movilidad reducida</span>
+          <span class="chip chip-blue">Compañía y paseos</span>
+          <span class="chip chip-blue">Administración de medicamentos</span>
+          <span class="chip chip-green">Primeros auxilios</span>
+        </div>
+        <div class="cst" style="margin-top:1.2rem">Certificados</div>
+        <div class="cert-list">
+          <div class="cert-item">🎓 Técnico en cuidado del adulto mayor — verificado ✓</div>
+          <div class="cert-item">🏥 Curso de primeros auxilios — verificado ✓</div>
+          <div class="cert-item">📋 Antecedentes penales — sin registros ✓</div>
+        </div>
+      </div>
+
+      <!-- Bloque 3: Calendario 7×3 -->
+      <div class="cs a3">
+        <div class="cst">Disponibilidad semanal</div>
+        <div class="avail-cal">
+          <div class="avail-row-lbl"></div>
+          <div class="avail-head">Lun</div><div class="avail-head">Mar</div>
+          <div class="avail-head">Mié</div><div class="avail-head">Jue</div>
+          <div class="avail-head">Vie</div><div class="avail-head">Sáb</div>
+          <div class="avail-head">Dom</div>
+
+          <div class="avail-row-lbl">Mañana<br><span style="font-size:.55rem">8–14h</span></div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-no">—</div>
+
+          <div class="avail-row-lbl">Tarde<br><span style="font-size:.55rem">14–20h</span></div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-no">—</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-no">—</div>
+          <div class="avail-slot avail-no">—</div>
+
+          <div class="avail-row-lbl">Noche<br><span style="font-size:.55rem">20–8h</span></div>
+          <div class="avail-slot avail-no">—</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-no">—</div>
+          <div class="avail-slot avail-no">—</div>
+          <div class="avail-slot avail-yes" data-tip="Disponible · click para solicitar">✓</div>
+          <div class="avail-slot avail-no">—</div>
+        </div>
+      </div>
+
+      <!-- Bloque 5: Reseñas -->
+      <div class="cs a4">
+        <div class="cst" id="resenas">Reseñas (23)</div>
+        <div class="rv">
+          <div class="rvh">
+            <div class="rvav" style="background:#5A8A6E">AM</div>
+            <div>
+              <div class="rvn">Ana M.</div>
+              <div class="rvd">Providencia · hace 2 semanas · <span class="stars" style="font-size:.66rem">★★★★★</span></div>
+            </div>
+          </div>
+          <div class="rvc">Cuidado diario</div>
+          <p class="rvt">"Muy puntual y cariñosa con mi mamá. Los reportes diarios nos dieron mucha paz."</p>
+        </div>
+        <div class="rv">
+          <div class="rvh">
+            <div class="rvav" style="background:#7A6B8A">FS</div>
+            <div>
+              <div class="rvn">Familia Soto</div>
+              <div class="rvd">Las Condes · hace 1 mes · <span class="stars" style="font-size:.66rem">★★★★★</span></div>
+            </div>
+          </div>
+          <div class="rvc">Adulto mayor con demencia</div>
+          <p class="rvt">"Rosario tiene una paciencia increíble. Mi papá la quiere mucho."</p>
+        </div>
+        <div class="rv">
+          <div class="rvh">
+            <div class="rvav" style="background:#8A7B6A">CR</div>
+            <div>
+              <div class="rvn">Carlos R.</div>
+              <div class="rvd">Ñuñoa · hace 3 meses · <span class="stars" style="font-size:.66rem">★★★★★</span></div>
+            </div>
+          </div>
+          <div class="rvc">Compañía y paseos</div>
+          <p class="rvt">"Excelente persona, siempre llega antes de la hora."</p>
+        </div>
+      </div>
+
+    </div><!-- /pfmain -->
+  </div><!-- /pfw -->
+</section>
+
+<!-- ── ④ PANEL FAMILIAR ────────────────────────────────────────────────── -->
+<section class="sec" id="panel">
+  <div class="pl">
+    <div class="ps">
+      <div class="ftag">
+        <div class="fav2">CR</div>
+        <div><div class="fn">Sr. Carlos Rodríguez</div><div class="fs">● En cuidado activo</div></div>
+      </div>
+      <div class="pss">Principal</div>
+      <div class="pni on"><span class="pni-i">◉</span>Resumen del día</div>
+      <div class="pni"><span class="pni-i">📋</span>Bitácora de salud</div>
+      <div class="pni"><span class="pni-i">💊</span>Medicamentos</div>
+      <div class="pni"><span class="pni-i">📅</span>Agenda y turnos</div>
+      <div class="pss">Familia</div>
+      <div class="pni"><span class="pni-i">👥</span>Coordinación familiar</div>
+      <div class="pni"><span class="pni-i">💬</span>Mensajes</div>
+      <div class="pni"><span class="pni-i">🔔</span>Alertas</div>
+      <div class="pss">Servicios</div>
+      <div class="pni"><span class="pni-i">💳</span>Pagos automáticos</div>
+      <div class="pni"><span class="pni-i">🛡</span>Seguro activo</div>
+    </div>
+    <div class="pm">
+      <!-- CTA: ir al panel completo -->
+      <div class="a1" style="background:linear-gradient(90deg,#0F6E56,#185FA5);border-radius:10px;padding:.85rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem;flex-wrap:wrap">
+        <div>
+          <div style="color:#fff;font-weight:700;font-size:.95rem">Vista previa de tu panel familiar</div>
+          <div style="color:rgba(255,255,255,.75);font-size:.78rem;margin-top:.2rem">Accede al panel completo con reportes, agenda, chat y más</div>
+        </div>
+        <a href="/panel-familia.html" style="background:#fff;color:#0F6E56;padding:.5rem 1.1rem;border-radius:999px;font-size:.82rem;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0">Abrir panel completo →</a>
+      </div>
+
+      <div class="pmh">
+        <div>
+          <div class="pmt a1" id="panelGreet">Buenos días ☀️</div>
+          <div class="pmd a1">Cargando datos…</div>
+        </div>
+        <div class="srv a1">
+          <div class="sdot"></div>
+          <div style="flex:1"><div class="sin">Carmen Riquelme</div><div class="sid">En servicio desde las 8:30 am</div></div>
+          <div class="sih" id="panelHoras">6h 30m</div>
+        </div>
+      </div>
+      <div class="kpis a2">
+        <div class="kpi"><div class="kpiv" id="kpi1">Bien</div><div class="kpil">Estado general de Carlos</div></div>
+        <div class="kpi"><div class="kpiv" id="kpi2">3/3</div><div class="kpil">Medicamentos tomados hoy</div></div>
+        <div class="kpi al"><div class="kpiv">Mañana</div><div class="kpil">Control médico · 10:00 am</div></div>
+      </div>
+      <div class="pg2 a3">
+        <div class="pw">
+          <div class="pwt">Bitácora de hoy</div>
+          <div id="bitacoraList">
+            <div class="loading" style="color:rgba(255,255,255,.35)">Cargando…</div>
+          </div>
+          <div class="bi-add">
+            <input class="bi-inp" type="text" id="biInput" placeholder="Agregar entrada a la bitácora…">
+            <button class="bi-btn" onclick="addBitacora()">+ Agregar</button>
+          </div>
+        </div>
+        <div class="pw">
+          <div class="pwt">Medicamentos</div>
+          <div id="medList">
+            <div class="loading" style="color:rgba(255,255,255,.35)">Cargando…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ⑤ PRECIOS ───────────────────────────────────────────────────────── -->
+<section class="sec" id="precios">
+  <div class="prw">
+
+    <!-- Encabezado -->
+    <div class="prh">
+      <h2 class="dlg a1">Planes para cada familia</h2>
+      <p class="tlg mu a2" style="max-width:520px;margin:.65rem auto 0;line-height:1.7">
+        Empieza gratis. Paga solo si lo necesitas. Cancela cuando quieras.
+      </p>
+      <!-- Toggle Mensual / Anual -->
+      <div class="pr-toggle a2">
+        <button class="prt-btn on" id="prtMes" onclick="setPrToggle('mes')">Mensual</button>
+        <button class="prt-btn" id="prtAno" onclick="setPrToggle('ano')">Anual <span class="prt-save">2 meses gratis</span></button>
+      </div>
+    </div>
+
+    <!-- Grid de 3 tarjetas -->
+    <div class="prg">
+
+      <!-- Plan Gratis -->
+      <div class="plan a3">
+        <div class="plbadge green">Gratis</div>
+        <div class="pln">Plan Gratis</div>
+        <div class="plp">
+          <span class="pla pr-price" data-mes="$0" data-ano="$0">$0</span>
+          <span class="plper pr-per" data-mes="/ siempre gratis" data-ano="/ siempre gratis">/ siempre gratis</span>
+        </div>
+        <hr class="pr-hr">
+        <div class="plfs">
+          <div class="plf"><span class="fi">✓</span><span>Ver perfiles de cuidadores</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Buscar por comuna y horario</span></div>
+          <div class="plf"><span class="fi">✓</span><span>1 contacto por mes</span></div>
+          <div class="plf off"><span class="fi off">—</span><span>Panel familiar compartido</span></div>
+          <div class="plf off"><span class="fi off">—</span><span>Reportes diarios</span></div>
+          <div class="plf off"><span class="fi off">—</span><span>Chat con cuidador/a</span></div>
+          <div class="plf off"><span class="fi off">—</span><span>Notificaciones WhatsApp</span></div>
+          <div class="plf off"><span class="fi off">—</span><span>Botón de emergencia</span></div>
+        </div>
+        <button class="plbtn pbo" onclick="showAuth()">Comenzar gratis</button>
+      </div>
+
+      <!-- Plan Familia (DESTACADA) -->
+      <div class="plan featured a4">
+        <div class="plbadge popular">Más popular</div>
+        <p style="font-size:.7rem;color:var(--v);text-align:center;margin-bottom:.6rem;font-weight:500">
+          Recomendado para la mayoría de las familias
+        </p>
+        <div class="pln">Plan Familia</div>
+        <div class="plp">
+          <span class="pla pr-price" data-mes="$9.990" data-ano="$8.325">$9.990</span>
+          <span class="plper pr-per" data-mes="/ mes" data-ano="/ mes · cobro anual">/ mes</span>
+        </div>
+        <hr class="pr-hr">
+        <div class="plfs">
+          <div class="plf"><span class="fi">✓</span><span>Todo lo del plan gratis</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Contactos ilimitados</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Panel familiar (hasta 3 personas)</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Reportes diarios del cuidador/a</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Chat con cuidador/a en la app</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Notificaciones vía WhatsApp</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Recordatorios de medicamentos</span></div>
+          <div class="plf off"><span class="fi off">—</span><span>Botón de emergencia</span></div>
+          <div class="plf off"><span class="fi off">—</span><span>Teleasistencia / telemedicina</span></div>
+        </div>
+        <button class="plbtn pbp" onclick="showAuth()">Empezar → 1 mes gratis</button>
+      </div>
+
+      <!-- Plan Tranquila+ -->
+      <div class="plan a5" style="border-color:#3C3489">
+        <div class="plbadge adv">Avanzado</div>
+        <div class="pln">Plan Tranquila+</div>
+        <div class="plp">
+          <span class="pla pr-price" data-mes="$19.990" data-ano="$16.658">$19.990</span>
+          <span class="plper pr-per" data-mes="/ mes" data-ano="/ mes · cobro anual">/ mes</span>
+        </div>
+        <hr class="pr-hr">
+        <div class="plfs">
+          <div class="plf"><span class="fi">✓</span><span>Todo lo del plan Familia</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Hasta 5 colaboradores familiares</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Botón de emergencia 24/7</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Teleasistencia / telemedicina</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Hasta 2 cuidadores activos</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Soporte prioritario</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Historial exportable (PDF)</span></div>
+          <div class="plf"><span class="fi">✓</span><span>Pagos directos al cuidador/a</span></div>
+        </div>
+        <button class="plbtn" style="border:1.5px solid #3C3489;color:#3C3489;background:transparent;width:100%;padding:.75rem;border-radius:var(--rp);font-size:.85rem;font-weight:600;cursor:pointer;transition:var(--tr)"
+                onmouseover="this.style.background='#f0eff9'" onmouseout="this.style.background='transparent'"
+                onclick="toast('Próximamente. Escríbenos a hola@tranquila.cl')">
+          Contactar para más info
+        </button>
+      </div>
+
+    </div><!-- /prg -->
+
+    <!-- Nota -->
+    <p class="prnota" style="margin-top:1.2rem;line-height:2">
+      Todos los planes incluyen el primer mes gratis.<br>
+      Sin compromisos, sin letra chica, cancela cuando quieras.
+    </p>
+
+    <!-- Tabla comparativa -->
+    <div style="margin-top:3rem;overflow-x:auto">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1.1rem;color:var(--dk);text-align:center">Comparación completa de planes</h3>
+      <table class="pr-table">
+        <thead>
+          <tr>
+            <th style="text-align:left;border-radius:var(--rs) 0 0 0">Feature</th>
+            <th>Gratis</th>
+            <th class="pr-col-hl">Familia</th>
+            <th style="border-radius:0 var(--rs) 0 0">Tranquila+</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Ver perfiles</td>         <td class="tc">✓</td><td class="tc pr-col-hl">✓</td><td class="tc">✓</td></tr>
+          <tr><td>Buscar por filtros</td>   <td class="tc">✓</td><td class="tc pr-col-hl">✓</td><td class="tc">✓</td></tr>
+          <tr><td>Contactos por mes</td>    <td class="tc">1</td><td class="tc pr-col-hl">Ilimitados</td><td class="tc">Ilimitados</td></tr>
+          <tr><td>Panel familiar</td>       <td class="tc tx">—</td><td class="tc pr-col-hl">Hasta 3</td><td class="tc">Hasta 5</td></tr>
+          <tr><td>Reportes diarios</td>     <td class="tc tx">—</td><td class="tc pr-col-hl">✓</td><td class="tc">✓</td></tr>
+          <tr><td>Chat con cuidador/a</td>  <td class="tc tx">—</td><td class="tc pr-col-hl">✓</td><td class="tc">✓</td></tr>
+          <tr><td>Notif. WhatsApp</td>      <td class="tc tx">—</td><td class="tc pr-col-hl">✓</td><td class="tc">✓</td></tr>
+          <tr><td>Recordatorios</td>        <td class="tc tx">—</td><td class="tc pr-col-hl">✓</td><td class="tc">✓</td></tr>
+          <tr><td>Botón emergencia</td>     <td class="tc tx">—</td><td class="tc tx pr-col-hl">—</td><td class="tc">✓</td></tr>
+          <tr><td>Teleasistencia</td>       <td class="tc tx">—</td><td class="tc tx pr-col-hl">—</td><td class="tc">✓</td></tr>
+          <tr><td>Cuidadores activos</td>   <td class="tc tx">—</td><td class="tc pr-col-hl">1</td><td class="tc">2</td></tr>
+          <tr><td>Soporte</td>              <td class="tc">Email</td><td class="tc pr-col-hl">Email</td><td class="tc">Prioritario</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- FAQ acordeón -->
+    <div style="margin-top:3rem;text-align:left">
+      <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:1.2rem;text-align:center;color:var(--dk)">Preguntas frecuentes</h3>
+      <div class="faq-item">
+        <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">
+          ¿Cómo funciona el mes gratis?<span class="faq-ico">+</span>
+        </button>
+        <div class="faq-a">Al crear tu cuenta, tienes 30 días con acceso a Plan Familia sin costo. No necesitas tarjeta de crédito para empezar.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">
+          ¿Puedo cambiar de plan después?<span class="faq-ico">+</span>
+        </button>
+        <div class="faq-a">Sí, puedes subir o bajar de plan en cualquier momento desde tu perfil. Los cambios aplican al siguiente mes.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">
+          ¿Qué pasa si quiero invitar a más hermanos?<span class="faq-ico">+</span>
+        </button>
+        <div class="faq-a">El Plan Familia incluye hasta 3 colaboradores. Si necesitas más, el Plan Tranquila+ permite hasta 5.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">
+          ¿Cómo se paga al cuidador/a?<span class="faq-ico">+</span>
+        </button>
+        <div class="faq-a">En el Plan Tranquila+ puedes pagar directamente desde la plataforma. En otros planes, el acuerdo de pago es directo con el cuidador/a.</div>
+      </div>
+    </div>
+
+    <!-- CTA final -->
+    <div style="text-align:center;margin-top:2.5rem;margin-bottom:.5rem;padding:2rem;background:var(--wh);border-radius:var(--rl);border:1px solid var(--bo)">
+      <p style="font-size:.95rem;color:var(--mu);margin-bottom:1rem">¿Tienes dudas? Escríbenos.</p>
+      <a href="mailto:hola@tranquila.cl" class="btn bp" style="text-decoration:none;display:inline-block">Contactar soporte</a>
+    </div>
+
+  </div><!-- /prw -->
+</section>
+
+<!-- ── ⑥ PORTAL CUIDADOR ──────────────────────────────────────────────── -->
+<section class="sec" id="cuidador">
+  <div class="cuw">
+    <div>
+      <div class="cuey a1"><span>✦</span> Para cuidadores y cuidadoras</div>
+      <h2 class="cut a2">Tu trabajo vale más<br>con Tranquila.</h2>
+      <p class="cus a3">Deja la informalidad atrás. Accede a familias verificadas, recibe pagos seguros y construye tu reputación profesional.</p>
+      <button class="cubtn a4" onclick="abrirRegistroCuidador()">Registrarme como cuidador/a →</button>
+      <div class="custats a5">
+        <div><div class="cusn">+850</div><div class="cusl">Cuidadores activos</div></div>
+        <div><div class="cusn">$420k</div><div class="cusl">Ingreso promedio/mes</div></div>
+        <div><div class="cusn">98%</div><div class="cusl">Pago a tiempo</div></div>
+      </div>
+    </div>
+    <div class="bens a3">
+      <div class="ben"><div class="beni">🔒</div><div class="bent">Pagos seguros</div><div class="bend">Cobra puntual y sin riesgo de impago. Todo pasa por la plataforma.</div></div>
+      <div class="ben"><div class="beni">👥</div><div class="bent">Clientes verificados</div><div class="bend">Accede a familias serias sin buscar por tu cuenta.</div></div>
+      <div class="ben"><div class="beni">⭐</div><div class="bent">Reputación portátil</div><div class="bend">Construye un perfil con reseñas reales que te acompañan siempre.</div></div>
+      <div class="ben"><div class="beni">🎓</div><div class="bent">Capacitación gratuita</div><div class="bend">Cursos SENCE para mejorar tus competencias y aumentar tu tarifa.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ⑦ MI FAMILIAR ──────────────────────────────────────────────────── -->
+<section class="sec" id="familiar">
+  <div class="fam-w">
+    <div class="fam-h a1">
+      <h2 class="dmd">Datos del adulto mayor</h2>
+      <p class="tsm mu" style="margin-top:.3rem">Esta información ayuda a encontrar el cuidador más adecuado y a coordinar el cuidado correctamente.</p>
+    </div>
+    <form class="fam-form" onsubmit="guardarFamiliar(event)">
+      <!-- Datos personales -->
+      <div class="fam-card a2">
+        <div class="fam-ct">Datos personales</div>
+        <div class="fam-grid2">
+          <div class="form-group">
+            <label class="form-label">Nombre completo</label>
+            <input class="form-input" type="text" id="famNombre" placeholder="Ej: Carlos Rodríguez Pérez">
+          </div>
+          <div class="form-group">
+            <label class="form-label">RUT</label>
+            <input class="form-input" type="text" id="famRut" placeholder="Ej: 12.345.678-9">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha de nacimiento</label>
+            <input class="form-input" type="date" id="famFecha">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Género</label>
+            <select class="form-input" id="famGenero">
+              <option value="">Seleccionar…</option>
+              <option>Masculino</option>
+              <option>Femenino</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">Dirección de residencia</label>
+            <input class="form-input" type="text" id="famDireccion" placeholder="Calle, número, comuna">
+          </div>
+        </div>
+      </div>
+
+      <!-- Condiciones de salud -->
+      <div class="fam-card a3">
+        <div class="fam-ct">Condiciones de salud</div>
+        <div class="fam-checks">
+          <label class="fam-chk"><input type="checkbox" value="Alzheimer"> Alzheimer</label>
+          <label class="fam-chk"><input type="checkbox" value="Demencia"> Demencia</label>
+          <label class="fam-chk"><input type="checkbox" value="Parkinson"> Parkinson</label>
+          <label class="fam-chk"><input type="checkbox" value="Diabetes"> Diabetes</label>
+          <label class="fam-chk"><input type="checkbox" value="Hipertensión"> Hipertensión</label>
+          <label class="fam-chk"><input type="checkbox" value="Post-operatorio"> Post-operatorio</label>
+          <label class="fam-chk"><input type="checkbox" value="Movilidad reducida"> Movilidad reducida</label>
+          <label class="fam-chk"><input type="checkbox" value="Turno noche"> Requiere turno noche</label>
+        </div>
+        <div class="form-group" style="margin-top:.85rem">
+          <label class="form-label">Otras condiciones o diagnósticos</label>
+          <textarea class="form-input" id="famOtrasCondiciones" rows="2" placeholder="Describe otras condiciones relevantes…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nivel de dependencia</label>
+          <div class="fam-radio">
+            <label class="fam-chk"><input type="radio" name="dependencia" value="Leve"> Leve — se vale por sí mismo en lo básico</label>
+            <label class="fam-chk"><input type="radio" name="dependencia" value="Moderado"> Moderado — necesita ayuda parcial</label>
+            <label class="fam-chk"><input type="radio" name="dependencia" value="Severo"> Severo — dependencia total</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medicamentos -->
+      <div class="fam-card a4">
+        <div class="fam-ct">Medicamentos actuales</div>
+        <div id="famMedList" style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:.75rem"></div>
+        <div style="display:flex;gap:.5rem">
+          <input class="form-input" type="text" id="famMedInput" placeholder="Nombre del medicamento y dosis…" style="flex:1">
+          <button type="button" class="btn bp bsm" onclick="addMed()">+ Agregar</button>
+        </div>
+      </div>
+
+      <!-- Contacto de emergencia + médico -->
+      <div class="fam-card a4">
+        <div class="fam-ct">Contacto de emergencia y médico tratante</div>
+        <div class="fam-grid2">
+          <div class="form-group">
+            <label class="form-label">Nombre contacto de emergencia</label>
+            <input class="form-input" type="text" id="famContactoNombre" placeholder="Ej: Ana Rodríguez">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Teléfono de emergencia</label>
+            <input class="form-input" type="tel" id="famContactoTel" placeholder="+56 9 XXXX XXXX">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Médico tratante</label>
+            <input class="form-input" type="text" id="famMedico" placeholder="Dr. / Dra. Nombre Apellido">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alergias conocidas</label>
+            <input class="form-input" type="text" id="famAlergias" placeholder="Ej: Penicilina, sulfas…">
+          </div>
+        </div>
+      </div>
+
+      <!-- Notas adicionales -->
+      <div class="fam-card a5">
+        <div class="fam-ct">Notas adicionales para el cuidador</div>
+        <div class="form-group">
+          <textarea class="form-input" id="famNotas" rows="3" placeholder="Rutinas, preferencias, cosas importantes que el cuidador debe saber…"></textarea>
+        </div>
+      </div>
+
+      <div class="a5" style="display:flex;justify-content:flex-end;gap:.65rem;padding-bottom:2rem">
+        <button type="button" class="btn bo2" onclick="cargarFamiliar()">Cancelar</button>
+        <button type="submit" class="btn bp blg">Guardar datos</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ── HIRE MODAL ──────────────────────────────────────────────────────── -->
+<div class="hire-overlay" id="hireOverlay" onclick="closeHireModal()">
+  <div class="hire-box" onclick="event.stopPropagation()">
+
+    <div class="hire-head">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="hire-title">Contratar a Rosario Fuentes</div>
+          <div class="hire-sub">Completa los datos para enviar tu solicitud</div>
+        </div>
+        <button style="font-size:1.1rem;color:var(--mu);padding:.25rem .55rem;border:1px solid var(--bo);border-radius:var(--rs);background:transparent;cursor:pointer" onclick="closeHireModal()">✕</button>
+      </div>
+      <div class="hire-progress">
+        <div class="hire-prog-bar active" id="hpb1"></div>
+        <div class="hire-prog-bar" id="hpb2"></div>
+        <div class="hire-prog-bar" id="hpb3"></div>
+      </div>
+      <div style="display:flex;gap:1.4rem;margin-top:.55rem;font-size:.75rem">
+        <span id="hsl1" style="color:var(--v);font-weight:600">① Horario</span>
+        <span id="hsl2" style="color:var(--mu)">② Tu familiar</span>
+        <span id="hsl3" style="color:var(--mu)">③ Confirmar</span>
+      </div>
+    </div>
+
+    <div class="hire-body">
+
+      <!-- Paso 1: Horario -->
+      <div class="hire-step active" id="hireStep1">
+        <div class="form-group">
+          <label class="form-label">Fecha de inicio</label>
+          <input class="form-input" type="date" id="hireFechaIni">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha de término <span class="mu" style="font-weight:400">(opcional — turno recurrente)</span></label>
+          <input class="form-input" type="date" id="hireFechaFin">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Horario</label>
+          <div class="toggle-row" style="flex-wrap:wrap">
+            <div class="toggle-opt" data-h="manana" onclick="selHorario(this)">Mañana (08–14h)</div>
+            <div class="toggle-opt" data-h="tarde"  onclick="selHorario(this)">Tarde (14–20h)</div>
+            <div class="toggle-opt" data-h="noche"  onclick="selHorario(this)">Noche (20–8h)</div>
+            <div class="toggle-opt" data-h="dia"    onclick="selHorario(this)">Día completo</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de turno</label>
+          <div class="toggle-row">
+            <div class="toggle-opt on" data-t="puntual"    onclick="selTurno(this)">Puntual (una vez)</div>
+            <div class="toggle-opt"    data-t="recurrente" onclick="selTurno(this)">Recurrente (semanal)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 2: Tu familiar -->
+      <div class="hire-step" id="hireStep2">
+        <div class="form-group">
+          <label class="form-label">Nombre del adulto mayor</label>
+          <input class="form-input" type="text" id="hireFamNombre" placeholder="Ej: Carlos Rodríguez">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nivel de dependencia</label>
+          <select class="form-input" id="hireDependencia">
+            <option value="">Seleccionar…</option>
+            <option>Independiente</option>
+            <option>Necesita algo de ayuda</option>
+            <option>Ayuda diaria significativa</option>
+            <option>Dependencia total</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Medicamentos actuales <span class="mu" style="font-weight:400">(opcional)</span></label>
+          <textarea class="form-input" id="hireMeds" rows="3"
+            placeholder="Ej: Enalapril 10mg, Metformina 500mg…" style="resize:vertical"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dirección donde se prestará el cuidado</label>
+          <input class="form-input" type="text" id="hireDireccion" placeholder="Calle, número, comuna">
+        </div>
+      </div>
+
+      <!-- Paso 3: Confirmar y pagar -->
+      <div class="hire-step" id="hireStep3">
+        <div class="hire-summary" id="hireSummary"></div>
+        <div class="form-group">
+          <label class="form-label">Forma de pago</label>
+          <div class="pay-opts">
+            <label class="pay-opt">
+              <input type="radio" name="payMethod" value="webpay" checked>
+              💳 Webpay / Tarjeta de crédito o débito
+            </label>
+            <label class="pay-opt">
+              <input type="radio" name="payMethod" value="transferencia">
+              🏦 Transferencia bancaria
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estado de éxito -->
+      <div class="hire-success" id="hireSuccess" style="display:none">
+        <span class="hire-success-icon">✅</span>
+        <div class="hire-success-t">¡Solicitud enviada!</div>
+        <div class="hire-success-d">
+          Rosario recibirá una notificación con tu solicitud.<br>
+          Te contactará en menos de 2 horas para coordinar.
+        </div>
+      </div>
+
+    </div><!-- /hire-body -->
+
+    <div class="hire-foot" id="hireFoot">
+      <button class="btn bo2 bsm" id="hirePrev" onclick="hireNav(-1)" style="display:none">← Volver</button>
+      <button class="btn bp bsm"  id="hireNext" onclick="hireNav(1)"  style="margin-left:auto">Siguiente →</button>
+    </div>
+
+  </div><!-- /hire-box -->
+</div><!-- /hire-overlay -->
+
+<!-- ── MODAL QUIZ DIAGNÓSTICO ──────────────────────────────────────────── -->
+<div class="quiz-ov" id="quizModal" onclick="cerrarQuiz(event)">
+  <div class="quiz-box" onclick="event.stopPropagation()">
+
+    <!-- Barra de progreso -->
+    <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="quizFill" style="width:0%"></div></div>
+
+    <!-- Paso 1 -->
+    <div class="quiz-step on" data-step="1">
+      <p class="quiz-q">¿Qué edad tiene tu familiar?</p>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Menos de 65 años</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>65 – 74 años</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>75 – 84 años</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>85 años o más</div>
+      </div>
+      <div class="quiz-nav">
+        <span class="quiz-counter">Pregunta 1 de 5</span>
+        <button class="quiz-next" id="qnext1" onclick="quizNext(1)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Paso 2 -->
+    <div class="quiz-step" data-step="2">
+      <p class="quiz-q">¿Actualmente tu familiar vive…?</p>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Solo/a en casa</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Con familia, pero sin apoyo profesional</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Con cuidador informal (familiar o vecino)</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>En residencia o centro de día</div>
+      </div>
+      <div class="quiz-nav">
+        <button class="quiz-back" onclick="quizBack(2)">← Atrás</button>
+        <span class="quiz-counter">Pregunta 2 de 5</span>
+        <button class="quiz-next" id="qnext2" onclick="quizNext(2)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Paso 3 -->
+    <div class="quiz-step" data-step="3">
+      <p class="quiz-q">¿Qué tipo de ayuda necesita principalmente?</p>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Compañía y acompañamiento en paseos</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Administración y recordatorio de medicamentos</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Higiene personal y cuidado físico</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Cuidado integral (todo lo anterior)</div>
+      </div>
+      <div class="quiz-nav">
+        <button class="quiz-back" onclick="quizBack(3)">← Atrás</button>
+        <span class="quiz-counter">Pregunta 3 de 5</span>
+        <button class="quiz-next" id="qnext3" onclick="quizNext(3)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Paso 4 -->
+    <div class="quiz-step" data-step="4">
+      <p class="quiz-q">¿Ha tenido caídas o episodios de confusión en el último año?</p>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>No, ninguno</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Alguna vez, pero leve</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Con cierta frecuencia</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Sí, es recurrente y nos preocupa</div>
+      </div>
+      <div class="quiz-nav">
+        <button class="quiz-back" onclick="quizBack(4)">← Atrás</button>
+        <span class="quiz-counter">Pregunta 4 de 5</span>
+        <button class="quiz-next" id="qnext4" onclick="quizNext(4)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Paso 5 -->
+    <div class="quiz-step" data-step="5">
+      <p class="quiz-q">¿Cuántos días a la semana necesitaría apoyo?</p>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>1 o 2 días por semana</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>3 o 4 días por semana</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Todos los días</div>
+        <div class="quiz-opt" onclick="selOpt(this)"><div class="quiz-opt-dot"></div>Turno 24 horas o cuidado residencial</div>
+      </div>
+      <div class="quiz-nav">
+        <button class="quiz-back" onclick="quizBack(5)">← Atrás</button>
+        <span class="quiz-counter">Pregunta 5 de 5</span>
+        <button class="quiz-next" id="qnext5" onclick="quizMostrarResultado()">Ver mi diagnóstico →</button>
+      </div>
+    </div>
+
+    <!-- Resultado + captura de contacto -->
+    <div class="quiz-step" data-step="6">
+      <div class="quiz-result">
+        <div class="quiz-res-icon" id="quizResIcon">🌿</div>
+        <div class="quiz-res-t" id="quizResT">Cuidado de acompañamiento</div>
+        <div class="quiz-res-badge" id="quizResBadge">Nivel básico recomendado</div>
+        <p class="quiz-res-d" id="quizResD">Tu familiar puede beneficiarse de visitas regulares de una cuidadora de confianza para compañía, movilidad y bienestar emocional.</p>
+      </div>
+      <div class="quiz-contact-form">
+        <div style="font-size:.88rem;font-weight:700;color:var(--dk);margin-bottom:.5rem">Recibe tu informe personalizado</div>
+        <label>Nombre</label>
+        <input type="text" id="qNombre" placeholder="Tu nombre">
+        <label>Teléfono o correo</label>
+        <input type="text" id="qContacto" placeholder="+56 9 1234 5678 o tu@correo.cl">
+        <button class="quiz-submit" onclick="quizEnviar()">Enviar y ver cuidadores disponibles →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── JAVASCRIPT ──────────────────────────────────────────────────────── -->
+<script>
+const SECS = ['home','catalogo','perfil','panel','familiar','precios','cuidador'];
+const BADGES = {
+  home:     '7C: Contexto · Contenido  |  Modelo de Oferta (Huevo): Etapa 1 — Reconocimiento',
+  catalogo: '7C: Clientización · Comunidad  |  API GET /cuidadores  |  Etapa 2 — Búsqueda y evaluación',
+  perfil:   'Competencias Distintivas: Verificación  |  API POST /solicitudes  |  Etapa 3 — Decisión y contratación',
+  panel:    '7C: Comunicación · Conexión  |  API GET+POST /panel (JWT)  |  Etapa 4 — Foso anti-desintermediación',
+  familiar: 'Ficha del receptor de cuidado  |  API POST /familiar  |  Personalización del matching',
+  precios:  'Modelo Financiero: Suscripción Freemium  |  7C: Comercio  |  Arquitectura de Ingreso',
+  cuidador: 'VPC: Segundo Cliente (Cuidador)  |  Modelo de Recursos: Liquidez del Marketplace',
+};
+
+let TOKEN    = localStorage.getItem('trq_token');
+let CUR_USER = JSON.parse(localStorage.getItem('trq_user') || 'null');
+let CUR_CID  = 1; // id del cuidador en el perfil actual
+
+// ── API helper ────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (TOKEN) opts.headers['Authorization'] = 'Bearer ' + TOKEN;
+  if (body)  opts.body = JSON.stringify(body);
+  const r = await fetch('/api' + path, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || 'Error del servidor');
+  return data;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────
+function toast(msg, ok = true) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = ok ? 'var(--dk)' : '#C0392B';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ── Auth UI ───────────────────────────────────────────────────────────
+function updateNavUser() {
+  const nm     = document.getElementById('navName');
+  const lo     = document.getElementById('navLogout');
+  const login  = document.getElementById('navLogin');
+  const panel  = document.getElementById('navPanel');
+  if (CUR_USER) {
+    nm.textContent      = 'Hola ' + CUR_USER.nombre.split(' ')[0] + '!';
+    lo.style.display    = 'inline';
+    login.style.display = 'none';
+    panel.style.display = CUR_USER.rol === 'familia' ? 'inline' : 'none';
+  } else {
+    nm.textContent      = '';
+    lo.style.display    = 'none';
+    login.style.display = 'inline';
+    panel.style.display = 'none';
+  }
+}
+
+function showAuth() {
+  document.getElementById('authModal').style.display = 'flex';
+}
+function hideAuth() {
+  document.getElementById('authModal').style.display = 'none';
+}
+function abrirRegistroCuidador() {
+  showAuth();
+  switchTab('register');
+  var r = document.querySelector('input[name="regRol"][value="cuidador"]');
+  if (r) r.click();
+}
+
+function switchTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('on', tab === 'login');
+  document.getElementById('tabReg').classList.toggle('on',   tab === 'register');
+  document.getElementById('formLogin').style.display    = tab === 'login'    ? '' : 'none';
+  document.getElementById('formRegister').style.display = tab === 'register' ? '' : 'none';
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+async function doLogin() {
+  showErr('loginErr', '');
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  try {
+    const d = await api('POST', '/auth/login', { email, password: pass });
+    TOKEN    = d.token;
+    CUR_USER = d.user;
+    localStorage.setItem('trq_token', TOKEN);
+    localStorage.setItem('trq_user',  JSON.stringify(CUR_USER));
+    localStorage.setItem('tranquila_token',   d.token);
+    localStorage.setItem('tranquila_rol',     d.user.rol);
+    localStorage.setItem('tranquila_nombre',  d.user.nombre);
+    localStorage.setItem('tranquila_esAdmin', String(d.user.esAdmin));
+    hideAuth();
+    toast('¡Bienvenida/o, ' + CUR_USER.nombre.split(' ')[0] + '! Redirigiendo…');
+    setTimeout(function () {
+      window.location.href = d.user.rol === 'cuidador' ? '/portal-cuidador.html' : '/panel-familia.html';
+    }, 800);
+  } catch (e) { showErr('loginErr', e.message); }
+}
+
+async function doRegister() {
+  showErr('regErr', '');
+  const nombre = document.getElementById('regNombre').value.trim();
+  const email  = document.getElementById('regEmail').value.trim();
+  const pass   = document.getElementById('regPass').value;
+  const rolEl  = document.querySelector('input[name="regRol"]:checked');
+  const rol    = rolEl ? rolEl.value : 'familia';
+  try {
+    const d = await api('POST', '/auth/register', { nombre, email, password: pass, rol });
+    TOKEN    = d.token;
+    CUR_USER = d.user;
+    localStorage.setItem('trq_token', TOKEN);
+    localStorage.setItem('trq_user',  JSON.stringify(CUR_USER));
+    // Guardar también en formato portal para redirección
+    localStorage.setItem('tranquila_token',   d.token);
+    localStorage.setItem('tranquila_rol',     d.user.rol);
+    localStorage.setItem('tranquila_nombre',  d.user.nombre);
+    localStorage.setItem('tranquila_esAdmin', String(d.user.esAdmin));
+    updateNavUser();
+    hideAuth();
+    if (d.user.rol === 'cuidador') {
+      toast('¡Cuenta creada! Redirigiendo a tu portal…');
+      setTimeout(function () { window.location.href = '/portal-cuidador.html'; }, 900);
+    } else {
+      toast('¡Bienvenida/o, ' + CUR_USER.nombre.split(' ')[0] + '! Ya puedes explorar Tranquila.');
+    }
+  } catch (e) { showErr('regErr', e.message); }
+}
+
+function setPrToggle(mode) {
+  document.querySelectorAll('.prt-btn').forEach(function (b) { b.classList.remove('on'); });
+  document.getElementById(mode === 'mes' ? 'prtMes' : 'prtAno').classList.add('on');
+  document.querySelectorAll('.pr-price').forEach(function (el) {
+    el.textContent = el.dataset[mode] || el.dataset.mes;
+  });
+  document.querySelectorAll('.pr-per').forEach(function (el) {
+    el.textContent = el.dataset[mode] || el.dataset.mes;
+  });
+}
+
+function logout() {
+  TOKEN    = null;
+  CUR_USER = null;
+  localStorage.removeItem('trq_token');
+  localStorage.removeItem('trq_user');
+  updateNavUser();
+  if (typeof updateHireBtns === 'function') updateHireBtns();
+  toast('Sesión cerrada');
+  go('home');
+}
+
+// ── Enter key en formularios ──────────────────────────────────────────
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+document.getElementById('regPass').addEventListener('keydown',   e => { if (e.key === 'Enter') doRegister(); });
+
+// ── Highlight selector rol registro ──────────────────────────────────
+document.querySelectorAll('input[name="regRol"]').forEach(function (radio) {
+  radio.addEventListener('change', function () {
+    var esFam = this.value === 'familia';
+    var lFam  = document.getElementById('regRolFam');
+    var lCui  = document.getElementById('regRolCui');
+    lFam.style.border     = esFam ? '1.5px solid var(--v)' : '1.5px solid #e2e8f0';
+    lFam.style.background = esFam ? '#E6F1FB' : '#fff';
+    lFam.style.color      = esFam ? 'var(--v)' : '#6b7280';
+    lCui.style.border     = !esFam ? '1.5px solid #0F6E56' : '1.5px solid #e2e8f0';
+    lCui.style.background = !esFam ? '#EAFAF5' : '#fff';
+    lCui.style.color      = !esFam ? '#0F6E56' : '#6b7280';
+  });
+});
+
+// ── Cargar cuidadores ─────────────────────────────────────────────────
+let todosLosCuidadores = [];
+
+function renderCuidadores(lista) {
+  const grid   = document.getElementById('cuidadoresGrid');
+  const sub    = document.getElementById('catSubtitle');
+  const LIMITE = 6;
+  if (!lista.length) {
+    grid.innerHTML = '<div class="loading">No hay cuidadores para este filtro.</div>';
+    sub.textContent = '0 cuidadores · Región Metropolitana';
+    return;
+  }
+  const visible   = TOKEN ? lista : lista.slice(0, LIMITE);
+  const restantes = lista.length - visible.length;
+  sub.textContent = TOKEN
+    ? lista.length + ' cuidadores disponibles · Región Metropolitana'
+    : 'Mostrando ' + visible.length + ' de ' + lista.length + ' cuidadores disponibles';
+  grid.innerHTML = visible.map((c, i) => `
+      <div class="cc2 a${Math.min(i+3,5)}" onclick="loadPerfil(${c.id})">
+        <div class="av" style="background:${c.color}">${c.initials}</div>
+        <div style="flex:1;min-width:0">
+          <div class="cc-name">${c.nombre}</div>
+          <div class="cc-sp mu">${c.especialidad} · ${c.experiencia} años exp.</div>
+          <div style="display:flex;align-items:center;gap:.45rem;margin-top:.22rem">
+            <span class="stars">${'★'.repeat(Math.round(c.rating))}${'☆'.repeat(5-Math.round(c.rating))}</span>
+            <span class="txs mu">${c.rating} (${c.reviews} reseñas)</span>
+          </div>
+          <div class="cc-tags2">
+            <span class="chip cg">Disponible</span>
+            <span class="chip cg">${c.zona.split('·')[0].trim()}</span>
+          </div>
+          <div class="cc-ft">
+            <span class="cc-zo">📍 ${c.zona}</span>
+            <button class="btn bp bsm" onclick="event.stopPropagation();loadPerfil(${c.id})">Ver perfil</button>
+          </div>
+        </div>
+      </div>
+    `).join('') + (restantes > 0 ? `
+      <div class="cc2 cat-lock-card a5" style="flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.75rem;padding:1.75rem 1.25rem;background:linear-gradient(135deg,#f0f6ff,#e8f4fd);border:1.5px dashed #aac8e8">
+        <div style="font-size:1.6rem">🔒</div>
+        <div style="font-weight:700;color:#1a2332;font-size:.92rem">+${restantes} cuidador${restantes !== 1 ? 'as' : 'a'} más disponible${restantes !== 1 ? 's' : ''}</div>
+        <div style="font-size:.8rem;color:#6b7280;max-width:180px">Crea tu cuenta gratuita para ver todos los perfiles</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center">
+          <button class="btn bp bsm" onclick="showAuth();switchTab('register')">Crear cuenta</button>
+          <button class="btn bsm" style="background:#fff;border:1px solid #e2e8f0;color:#374151" onclick="showAuth()">Iniciar sesión</button>
+        </div>
+      </div>
+    ` : '');
+}
+
+function filtrarCuidadores(el, filtro) {
+  document.querySelectorAll('.fch').forEach(f => f.classList.remove('on'));
+  el.classList.add('on');
+  if (filtro === 'Todos') {
+    renderCuidadores(todosLosCuidadores);
+  } else {
+    const normalizar = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const f = normalizar(filtro);
+    const filtrados = todosLosCuidadores.filter(c =>
+      normalizar(c.especialidad).includes(f) ||
+      (c.tags && c.tags.some(t => normalizar(t).includes(f)))
+    );
+    renderCuidadores(filtrados);
+  }
+}
+
+async function loadCuidadores() {
+  const grid = document.getElementById('cuidadoresGrid');
+  const sub  = document.getElementById('catSubtitle');
+  try {
+    const lista = await api('GET', '/cuidadores');
+    todosLosCuidadores = lista;
+    // resetear filtro activo a "Todos"
+    document.querySelectorAll('.fch').forEach((f, i) => f.classList.toggle('on', i === 0));
+    renderCuidadores(lista);
+  } catch (e) {
+    grid.innerHTML = '<div class="loading">⚠️ ' + e.message + '</div>';
+  }
+}
+
+// ── Cargar perfil de cuidador ─────────────────────────────────────────
+async function loadPerfil(id) {
+  CUR_CID = id;
+  go('perfil');
+  try {
+    const c = await api('GET', '/cuidadores/' + id);
+    const av = document.getElementById('pfAv');
+    av.style.background = c.color;
+    av.style.color = '';              // revertir al blanco del CSS
+    av.textContent = c.initials;
+    document.getElementById('pfNombre').textContent  = c.nombre;
+    document.getElementById('pfSpec').textContent    = c.especialidad + ' · ' + c.experiencia + ' años exp.';
+    document.getElementById('pfRating').textContent  = c.rating + ' · ' + c.reviews + ' reseñas';
+    document.getElementById('pfPrecio').textContent  = '$' + c.precio_hora.toLocaleString('es-CL');
+    document.getElementById('pfBio').textContent     = c.bio;
+    // actualizar texto del botón de contratar con el nombre del cuidador
+    const btnC = document.getElementById('btnContratar');
+    if (btnC) btnC.textContent = 'Contratar a ' + c.nombre.split(' ')[0] + ' →';
+  } catch (e) { toast(e.message, false); }
+}
+
+// ── Enviar solicitud ──────────────────────────────────────────────────
+async function enviarSolicitud() {
+  if (!TOKEN) { go('precios'); return; }
+  const msg = document.getElementById('solicMensaje').value.trim();
+  if (!msg) { toast('Escribe un mensaje primero', false); return; }
+  try {
+    const d = await api('POST', '/solicitudes', { cuidador_id: CUR_CID, mensaje: msg });
+    toast(d.mensaje);
+    document.getElementById('solicMensaje').value = '';
+  } catch (e) { toast(e.message, false); }
+}
+
+// ── Cargar panel ──────────────────────────────────────────────────────
+async function loadPanel() {
+  if (!TOKEN) { go('precios'); return; }
+  // Si es familia logueado, mejor ir al portal real
+  if (CUR_USER && CUR_USER.rol === 'familia') {
+    window.location.href = '/panel-familia.html';
+    return;
+  }
+  // Wire up sidebar items → portal
+  document.querySelectorAll('#panel .pni').forEach(function(el) {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', function() { window.location.href = '/panel-familia.html'; });
+  });
+  try {
+    const d = await api('GET', '/panel');
+    document.getElementById('panelGreet').textContent = 'Buenos días, ' + d.usuario.nombre.split(' ')[0] + ' ☀️';
+    document.getElementById('kpi1').textContent       = d.familiar.estado;
+    document.getElementById('panelHoras').textContent = d.familiar.horas_servicio;
+
+    // Bitácora
+    renderBitacora(d.bitacora);
+
+    // Medicamentos
+    const tomados = d.medicamentos.filter(m => m.estado === 'tomado').length;
+    document.getElementById('kpi2').textContent = tomados + '/' + d.medicamentos.length;
+    document.getElementById('medList').innerHTML = d.medicamentos.map(m => `
+      <div class="mi">
+        <div><div class="min">${m.nombre}</div><div class="mit">${m.hora}</div></div>
+        <span class="mist ${m.estado === 'tomado' ? 'ok' : 'pend'}">${m.estado === 'tomado' ? '✓ Tomado' : 'Pendiente'}</span>
+      </div>
+    `).join('');
+  } catch (e) { toast(e.message, false); }
+}
+
+function renderBitacora(lista) {
+  document.getElementById('bitacoraList').innerHTML = lista.slice(0, 4).map(b => `
+    <div class="bi"><div class="bit">${b.hora}</div><div class="bix">${b.texto}</div></div>
+  `).join('');
+}
+
+async function addBitacora() {
+  if (!TOKEN) { toast('Inicia sesión primero', false); return; }
+  const inp  = document.getElementById('biInput');
+  const txt  = inp.value.trim();
+  if (!txt) return;
+  try {
+    const item = await api('POST', '/panel/bitacora', { texto: txt });
+    inp.value = '';
+    // prepend
+    const list = document.getElementById('bitacoraList');
+    const div  = document.createElement('div');
+    div.className = 'bi';
+    div.innerHTML = `<div class="bit">${item.hora}</div><div class="bix">${item.texto}</div>`;
+    list.insertBefore(div, list.firstChild);
+    toast('Entrada guardada en el servidor ✓');
+  } catch (e) { toast(e.message, false); }
+}
+
+// ── Mi Familiar ───────────────────────────────────────────────────────
+let famMeds = [];
+
+function addMed() {
+  const inp = document.getElementById('famMedInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  famMeds.push(val);
+  inp.value = '';
+  renderMeds();
+}
+
+function removeMed(i) {
+  famMeds.splice(i, 1);
+  renderMeds();
+}
+
+function renderMeds() {
+  document.getElementById('famMedList').innerHTML = famMeds.map((m, i) => `
+    <div class="med-tag">
+      <span>💊 ${m}</span>
+      <button class="med-del" type="button" onclick="removeMed(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function cargarFamiliar() {
+  const saved = JSON.parse(localStorage.getItem('trq_familiar') || 'null');
+  if (!saved) return;
+  document.getElementById('famNombre').value          = saved.nombre       || '';
+  document.getElementById('famRut').value             = saved.rut          || '';
+  document.getElementById('famFecha').value           = saved.fecha        || '';
+  document.getElementById('famGenero').value          = saved.genero       || '';
+  document.getElementById('famDireccion').value       = saved.direccion    || '';
+  document.getElementById('famOtrasCondiciones').value= saved.otrasCondiciones || '';
+  document.getElementById('famContactoNombre').value  = saved.contactoNombre  || '';
+  document.getElementById('famContactoTel').value     = saved.contactoTel     || '';
+  document.getElementById('famMedico').value          = saved.medico       || '';
+  document.getElementById('famAlergias').value        = saved.alergias     || '';
+  document.getElementById('famNotas').value           = saved.notas        || '';
+  // condiciones
+  document.querySelectorAll('.fam-checks input[type=checkbox]').forEach(cb => {
+    cb.checked = (saved.condiciones || []).includes(cb.value);
+  });
+  // dependencia
+  document.querySelectorAll('input[name=dependencia]').forEach(r => {
+    r.checked = r.value === saved.dependencia;
+  });
+  // medicamentos
+  famMeds = saved.meds || [];
+  renderMeds();
+}
+
+async function guardarFamiliar(e) {
+  e.preventDefault();
+  if (!TOKEN) { go('precios'); return; }
+  const condiciones = [...document.querySelectorAll('.fam-checks input[type=checkbox]:checked')]
+    .map(cb => cb.value);
+  const dependencia = (document.querySelector('input[name=dependencia]:checked') || {}).value || '';
+  const data = {
+    nombre:           document.getElementById('famNombre').value.trim(),
+    rut:              document.getElementById('famRut').value.trim(),
+    fecha:            document.getElementById('famFecha').value,
+    genero:           document.getElementById('famGenero').value,
+    direccion:        document.getElementById('famDireccion').value.trim(),
+    condiciones,
+    dependencia,
+    otrasCondiciones: document.getElementById('famOtrasCondiciones').value.trim(),
+    meds:             famMeds,
+    contactoNombre:   document.getElementById('famContactoNombre').value.trim(),
+    contactoTel:      document.getElementById('famContactoTel').value.trim(),
+    medico:           document.getElementById('famMedico').value.trim(),
+    alergias:         document.getElementById('famAlergias').value.trim(),
+    notas:            document.getElementById('famNotas').value.trim(),
+  };
+  // guardar en localStorage como respaldo
+  localStorage.setItem('trq_familiar', JSON.stringify(data));
+  // intentar guardar en servidor
+  try {
+    await api('POST', '/familiar', data);
+    toast('Datos guardados correctamente ✓');
+  } catch {
+    toast('Guardado localmente (servidor no disponible)');
+  }
+}
+
+// ── SPA navigation ────────────────────────────────────────────────────
+function go(id) {
+  // Panel familiar → si logueado como familia, ir directo al portal real
+  if (id === 'panel' && TOKEN && CUR_USER && CUR_USER.rol === 'familia') {
+    window.location.href = '/panel-familia.html';
+    return;
+  }
+  // Secciones protegidas → mostrar planes en lugar de bloquear
+  if ((id === 'panel' || id === 'familiar') && !TOKEN) {
+    id = 'precios';
+  }
+
+  document.querySelectorAll('.sec').forEach(s => {
+    s.classList.remove('on');
+    s.querySelectorAll('[class*="a1"],[class*="a2"],[class*="a3"],[class*="a4"],[class*="a5"]')
+      .forEach(el => { el.style.animation = 'none'; });
+  });
+  document.querySelectorAll('.np').forEach(p => p.classList.remove('on'));
+
+  setTimeout(() => {
+    const t = document.getElementById(id);
+    t.classList.add('on');
+    t.querySelectorAll('[class*="a1"],[class*="a2"],[class*="a3"],[class*="a4"],[class*="a5"]')
+      .forEach(el => { el.style.animation = ''; });
+  }, 35);
+
+  const pill = document.querySelector('[data-s="' + id + '"]');
+  if (pill) pill.classList.add('on');
+
+  // badge
+  const fwb = document.getElementById('fwb');
+  fwb.textContent = BADGES[id] || '';
+  fwb.style.display = BADGES[id] ? 'block' : 'none';
+
+  // counter
+  document.getElementById('ctr').textContent = (SECS.indexOf(id) + 1) + ' / ' + SECS.length;
+
+  // side effects
+  if (id === 'catalogo') loadCuidadores();
+  if (id === 'panel')    loadPanel();
+  if (id === 'familiar') cargarFamiliar();
+  if (id === 'home' && typeof startCounters === 'function') setTimeout(startCounters, 200);
+}
+
+// Teclado ← →
+document.addEventListener('keydown', e => {
+  const active = document.querySelector('.sec.on');
+  if (!active) return;
+  const idx = SECS.indexOf(active.id);
+  if (e.key === 'ArrowRight' && idx < SECS.length - 1) go(SECS[idx + 1]);
+  if (e.key === 'ArrowLeft'  && idx > 0)               go(SECS[idx - 1]);
+});
+
+// ── Tamaño de texto ───────────────────────────────────────────────────
+const FONT_SIZES = [15, 17, 18, 20, 22]; // px
+const FONT_DEFAULT_IDX = 2;              // índice de 18px
+
+let fontIdx = parseInt(localStorage.getItem('trq_font') ?? FONT_DEFAULT_IDX);
+if (isNaN(fontIdx) || fontIdx < 0 || fontIdx >= FONT_SIZES.length) fontIdx = FONT_DEFAULT_IDX;
+
+function applyFontSize() {
+  document.documentElement.style.fontSize = FONT_SIZES[fontIdx] + 'px';
+}
+
+function setFontSize(dir) {
+  if (dir === 0) {
+    fontIdx = FONT_DEFAULT_IDX;
+  } else {
+    fontIdx = Math.max(0, Math.min(FONT_SIZES.length - 1, fontIdx + dir));
+  }
+  localStorage.setItem('trq_font', fontIdx);
+  applyFontSize();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────
+(function init() {
+  hideAuth();
+  applyFontSize();
+  updateNavUser();
+  document.getElementById('fwb').textContent = BADGES.home;
+  document.getElementById('fwb').style.display = 'block';
+})();
+
+// ── Quiz diagnóstico ─────────────────────────────────────────────────
+var quizStep    = 1;
+var quizAnswers = {};
+
+function abrirQuiz() {
+  quizStep = 1;
+  quizAnswers = {};
+  document.querySelectorAll('.quiz-step').forEach(function (s) { s.classList.remove('on'); });
+  document.querySelector('.quiz-step[data-step="1"]').classList.add('on');
+  document.querySelectorAll('.quiz-opt').forEach(function (o) { o.classList.remove('sel'); });
+  document.querySelectorAll('.quiz-next').forEach(function (b) { b.classList.remove('actv'); });
+  document.getElementById('quizFill').style.width = '0%';
+  document.getElementById('quizModal').classList.add('open');
+}
+
+function cerrarQuiz(e) {
+  if (!e || e.target === document.getElementById('quizModal')) {
+    document.getElementById('quizModal').classList.remove('open');
+  }
+}
+
+function selOpt(el) {
+  var step = el.closest('.quiz-step');
+  step.querySelectorAll('.quiz-opt').forEach(function (o) { o.classList.remove('sel'); });
+  el.classList.add('sel');
+  var nextBtn = step.querySelector('.quiz-next');
+  if (nextBtn) nextBtn.classList.add('actv');
+}
+
+function quizNext(step) {
+  var stepEl  = document.querySelector('.quiz-step[data-step="' + step + '"]');
+  var sel     = stepEl.querySelector('.quiz-opt.sel');
+  if (!sel) return;
+  quizAnswers['p' + step] = sel.textContent.trim();
+  stepEl.classList.remove('on');
+  var nextStep = step + 1;
+  var nextEl   = document.querySelector('.quiz-step[data-step="' + nextStep + '"]');
+  if (nextEl) {
+    nextEl.classList.add('on');
+    nextEl.querySelectorAll('.quiz-opt').forEach(function (o) { o.classList.remove('sel'); });
+    var nb = nextEl.querySelector('.quiz-next');
+    if (nb) nb.classList.remove('actv');
+  }
+  document.getElementById('quizFill').style.width = (step * 20) + '%';
+}
+
+function quizBack(step) {
+  document.querySelector('.quiz-step[data-step="' + step + '"]').classList.remove('on');
+  document.querySelector('.quiz-step[data-step="' + (step - 1) + '"]').classList.add('on');
+  document.getElementById('quizFill').style.width = ((step - 2) * 20) + '%';
+}
+
+function quizMostrarResultado() {
+  var stepEl = document.querySelector('.quiz-step[data-step="5"]');
+  var sel    = stepEl.querySelector('.quiz-opt.sel');
+  if (!sel) return;
+  quizAnswers['p5'] = sel.textContent.trim();
+
+  // Calcular nivel recomendado según respuestas
+  var score = 0;
+  if (quizAnswers.p1 && quizAnswers.p1.indexOf('85') !== -1) score += 2;
+  else if (quizAnswers.p1 && quizAnswers.p1.indexOf('75') !== -1) score += 1;
+  if (quizAnswers.p2 && quizAnswers.p2.indexOf('Solo') !== -1) score += 2;
+  if (quizAnswers.p3 && quizAnswers.p3.indexOf('integral') !== -1) score += 2;
+  else if (quizAnswers.p3 && quizAnswers.p3.indexOf('Higiene') !== -1) score += 1;
+  if (quizAnswers.p4 && quizAnswers.p4.indexOf('recurrente') !== -1) score += 2;
+  else if (quizAnswers.p4 && quizAnswers.p4.indexOf('frecuencia') !== -1) score += 1;
+  if (quizAnswers.p5 && quizAnswers.p5.indexOf('24') !== -1) score += 2;
+  else if (quizAnswers.p5 && quizAnswers.p5.indexOf('Todos') !== -1) score += 1;
+
+  var icon, titulo, badge, desc;
+  if (score <= 2) {
+    icon  = '🌱'; titulo = 'Cuidado de acompañamiento'; badge = 'Nivel básico recomendado';
+    desc  = 'Tu familiar puede beneficiarse de visitas regulares (1–2 veces por semana) para compañía, movilidad y bienestar emocional. El Plan Tranquila Básico es ideal para comenzar.';
+  } else if (score <= 5) {
+    icon  = '🌿'; titulo = 'Cuidado de apoyo diario'; badge = 'Nivel intermedio recomendado';
+    desc  = 'Se recomienda un cuidador presente 3–5 días a la semana con experiencia en medicamentos y apoyo físico. El Plan Tranquila es el más adecuado para tu situación.';
+  } else {
+    icon  = '🛡️'; titulo = 'Cuidado integral especializado'; badge = 'Nivel avanzado recomendado';
+    desc  = 'Tu familiar requiere atención continua o especializada. Te conectamos con cuidadores certificados en adultos mayores con necesidades complejas (Plan Tranquila+).';
+  }
+
+  document.getElementById('quizResIcon').textContent  = icon;
+  document.getElementById('quizResT').textContent     = titulo;
+  document.getElementById('quizResBadge').textContent = badge;
+  document.getElementById('quizResD').textContent     = desc;
+  document.getElementById('quizFill').style.width     = '100%';
+
+  stepEl.classList.remove('on');
+  document.querySelector('.quiz-step[data-step="6"]').classList.add('on');
+}
+
+function quizEnviar() {
+  var nombre   = document.getElementById('qNombre').value.trim();
+  var contacto = document.getElementById('qContacto').value.trim();
+  if (!nombre || !contacto) { toast('Completa tu nombre y contacto para continuar', false); return; }
+  document.getElementById('quizModal').classList.remove('open');
+  toast('¡Gracias, ' + nombre.split(' ')[0] + '! Te contactaremos con cuidadores disponibles ✓');
+  setTimeout(function () { go('catalogo'); }, 1200);
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/counters.js"></script>
+<script src="/js/map.js"></script>
+<script src="/js/hire-modal.js"></script>
+</body>
+</html>

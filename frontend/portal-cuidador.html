@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Cuidadora · Tranquila</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8f9fa; color: #1a2332; display: flex; min-height: 100vh; }
+
+    /* ── Sidebar (teal) ── */
+    .sidebar {
+      width: 220px; min-height: 100vh; background: #fff;
+      border-right: 1px solid #e2e8f0; display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; z-index: 10;
+    }
+    .sb-logo {
+      padding: 1.35rem 1.25rem .9rem;
+      font-size: 1.1rem; font-weight: 800; color: #0F6E56; letter-spacing: -.02em;
+    }
+    .sb-logo span { color: #185FA5; }
+    .sb-divider { height: 1px; background: #e2e8f0; margin: 0 1.25rem .5rem; }
+    .sb-nav { list-style: none; flex: 1; padding: .25rem 0; overflow-y: auto; }
+    .sb-item {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .65rem 1.25rem; font-size: .835rem; color: #4b5563;
+      cursor: pointer; transition: background .12s, color .12s;
+      border-left: 3px solid transparent; user-select: none;
+    }
+    .sb-item:hover { background: #f0faf7; color: #0F6E56; }
+    .sb-item.active { background: #E8F5F0; color: #0F6E56; font-weight: 600; border-left-color: #0F6E56; }
+    .sb-icon { width: 18px; text-align: center; flex-shrink: 0; }
+    .sb-user {
+      padding: .9rem 1.25rem; border-top: 1px solid #e2e8f0;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .sb-av {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #0F6E56; color: #fff; display: flex; align-items: center;
+      justify-content: center; font-size: .7rem; font-weight: 700; flex-shrink: 0;
+    }
+    .sb-info { min-width: 0; }
+    .sb-name { font-size: .8rem; font-weight: 600; color: #1a2332; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sb-logout { font-size: .71rem; color: #9ca3af; cursor: pointer; }
+    .sb-logout:hover { color: #A32D2D; }
+
+    /* ── Main ── */
+    .main { margin-left: 220px; flex: 1; padding: 2rem 2.25rem; min-height: 100vh; }
+    .dash-sec { display: none; }
+    .dash-sec.active { display: block; }
+
+    /* Header */
+    .pg-header { margin-bottom: 1.75rem; }
+    .pg-title { font-size: 1.3rem; font-weight: 700; color: #1a2332; }
+    .pg-sub { font-size: .83rem; color: #6b7280; margin-top: .2rem; }
+
+    /* Cards */
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+    .card-title { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #9ca3af; margin-bottom: 1rem; }
+
+    /* Check-in / Check-out */
+    .ci-bar {
+      display: flex; gap: .85rem; align-items: center; flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .btn-checkin {
+      padding: .75rem 1.5rem; background: #0F6E56; color: #fff;
+      border: none; border-radius: 10px; font-size: .92rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: .15s;
+    }
+    .btn-checkin:hover { background: #0A5240; transform: translateY(-1px); }
+    .btn-checkout {
+      padding: .75rem 1.5rem; background: transparent; color: #A32D2D;
+      border: 2px solid #A32D2D; border-radius: 10px; font-size: .92rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: .15s; display: none;
+    }
+    .btn-checkout:hover { background: #FFF5F5; }
+    .ci-msg {
+      font-size: .85rem; color: #0F6E56; background: #E8F5F0;
+      border: 1px solid #A7D9C8; border-radius: 8px;
+      padding: .65rem 1rem; display: none; flex: 1;
+    }
+
+    /* Lista de tareas */
+    .task-list { display: flex; flex-direction: column; gap: .7rem; }
+    .task-item {
+      display: flex; align-items: center; gap: .85rem;
+      padding: .75rem 1rem; border: 1px solid #e2e8f0; border-radius: 10px;
+      background: #fff; transition: .15s;
+    }
+    .task-item.done { background: #F0FDF4; border-color: #A7D9C8; }
+    .task-cb { width: 20px; height: 20px; accent-color: #0F6E56; cursor: pointer; flex-shrink: 0; }
+    .task-info { flex: 1; }
+    .task-name { font-size: .88rem; font-weight: 500; color: #1a2332; }
+    .task-item.done .task-name { color: #6b7280; text-decoration: line-through; }
+    .task-time { font-size: .74rem; color: #9ca3af; margin-top: .15rem; }
+    .task-status { font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; flex-shrink: 0; }
+    .ts-ok  { background: #DCFCE7; color: #166534; }
+    .ts-pen { background: #FEF3C7; color: #92400E; }
+
+    /* Dirección */
+    .addr-card { display: flex; align-items: flex-start; gap: .75rem; }
+    .addr-icon { font-size: 1.3rem; margin-top: .1rem; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn-sm-g {
+      padding: .42rem .9rem; border-radius: 7px; font-size: .8rem; font-weight: 600;
+      cursor: pointer; transition: .15s; font-family: inherit;
+    }
+    .btn-outline { background: transparent; border: 1.5px solid #e2e8f0; color: #374151; }
+    .btn-outline:hover { border-color: #0F6E56; color: #0F6E56; }
+    .btn-teal { background: #0F6E56; color: #fff; border: none; }
+    .btn-teal:hover { background: #0A5240; }
+
+    /* Ingresos */
+    .ingreso-row { display: flex; justify-content: space-between; align-items: center; padding: .65rem 0; border-bottom: 1px solid #f3f4f6; font-size: .85rem; }
+    .ingreso-row:last-child { border-bottom: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #1a2332; color: #fff;
+      padding: .75rem 1.25rem; border-radius: 10px; font-size: .85rem; font-weight: 500;
+      z-index: 200; opacity: 0; transform: translateY(8px); transition: .25s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 0; overflow: hidden; }
+      .main { margin-left: 0; padding: 1.25rem; }
+    }
+
+    /* ── Chat WhatsApp ── */
+    .wa-wrap{display:flex;flex-direction:column;height:calc(100vh - 180px);max-height:560px;
+      border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+    .wa-header{background:#075E54;padding:.75rem 1.1rem;display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+    .wa-hav{width:40px;height:40px;border-radius:50%;background:#128C7E;color:#fff;
+      display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:700;flex-shrink:0}
+    .wa-hinfo{flex:1;min-width:0}
+    .wa-hname{color:#fff;font-weight:600;font-size:.9rem}
+    .wa-hsub{color:rgba(255,255,255,.65);font-size:.72rem;margin-top:.1rem}
+    .wa-open-btn{background:#25D366;color:#fff;border:none;padding:.38rem .85rem;
+      border-radius:999px;font-size:.73rem;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    .wa-open-btn:hover{background:#1da851}
+    .wa-chat-msgs{flex:1;overflow-y:auto;padding:.85rem 1rem;display:flex;flex-direction:column;
+      gap:.55rem;background:#ECE5DD}
+    .wa-msg-wrap{display:flex;flex-direction:column;max-width:68%}
+    .wa-msg-left{align-self:flex-start}
+    .wa-msg-right{align-self:flex-end}
+    .wa-bubble{padding:.55rem .85rem .45rem;font-size:.84rem;line-height:1.5;
+      box-shadow:0 1px 2px rgba(0,0,0,.12)}
+    .wa-bubble-in{background:#fff;color:#111;border-radius:0 10px 10px 10px}
+    .wa-bubble-out{background:#DCF8C6;color:#111;border-radius:10px 0 10px 10px}
+    .wa-time{font-size:.63rem;color:#667781;margin-top:.2rem}
+    .wa-msg-right .wa-time{text-align:right}
+    .wa-msg-right .wa-time::after{content:' ✓✓';color:#53bdeb}
+    .wa-sistema{align-self:center;background:rgba(225,245,254,.9);color:#4a4a4a;
+      border-radius:8px;padding:.22rem .85rem;font-size:.71rem;font-weight:500;margin:.3rem 0}
+    .wa-footer{display:flex;align-items:center;gap:.6rem;padding:.55rem .85rem;
+      background:#f0f2f5;border-top:1px solid #d1d7db;flex-shrink:0}
+    .wa-attach{background:none;border:none;padding:.3rem;cursor:pointer;color:#8696A0;
+      display:flex;align-items:center;flex-shrink:0;border-radius:50%}
+    .wa-attach:hover{background:#d9dbde}
+    .wa-input{flex:1;background:#fff;border:none;border-radius:999px;padding:.55rem 1rem;
+      font-size:.84rem;font-family:inherit;outline:none;color:#111}
+    .wa-send{width:40px;height:40px;border-radius:50%;background:#075E54;color:#fff;border:none;
+      cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .wa-send:hover{background:#054d44}
+
+    /* Burbujas — clases generadas por chat.js */
+    .chat-msg-wrap{display:flex;flex-direction:column;max-width:68%}
+    .chat-msg-left{align-self:flex-start}
+    .chat-msg-right{align-self:flex-end}
+    .chat-bubble{padding:.55rem .85rem .45rem;font-size:.84rem;line-height:1.5;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+    .chat-bubble-otro{background:#fff;color:#111;border-radius:0 10px 10px 10px}
+    .chat-bubble-yo{background:#DCF8C6;color:#111;border-radius:10px 0 10px 10px}
+    .chat-time{font-size:.63rem;color:#667781;margin-top:.2rem}
+    .chat-msg-right .chat-time{text-align:right}
+    .chat-msg-right .chat-time::after{content:' ✓✓';color:#53bdeb}
+    .chat-msg-sistema{align-self:center;background:rgba(225,245,254,.9);color:#4a4a4a;
+      border-radius:8px;padding:.22rem .85rem;font-size:.71rem;font-weight:500;margin:.3rem 0;
+      box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  </style>
+</head>
+<body>
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <div class="sb-logo">Tranquila<span>.</span></div>
+    <div class="sb-divider"></div>
+    <ul class="sb-nav">
+      <li class="sb-item active" data-sec="tareas">
+        <span class="sb-icon">📝</span> Mis tareas de hoy
+      </li>
+      <li class="sb-item" data-sec="checkin">
+        <span class="sb-icon">📍</span> Check-in / Check-out
+      </li>
+      <li class="sb-item" data-sec="reporte">
+        <span class="sb-icon">📋</span> Reporte del día
+      </li>
+      <li class="sb-item" data-sec="chat">
+        <span class="sb-icon">💬</span> Chat con familia
+      </li>
+      <li class="sb-item" data-sec="agenda">
+        <span class="sb-icon">📅</span> Mi agenda
+      </li>
+      <li class="sb-item" data-sec="familias">
+        <span class="sb-icon">👥</span> Mis familias
+      </li>
+      <li class="sb-item" data-sec="perfil">
+        <span class="sb-icon">⭐</span> Mi perfil público
+      </li>
+      <li class="sb-item" data-sec="ingresos">
+        <span class="sb-icon">💰</span> Mis ingresos
+      </li>
+    </ul>
+    <div class="sb-user">
+      <div class="sb-av" id="sbAv">RF</div>
+      <div class="sb-info">
+        <div class="sb-name" id="sbNombre">Rosario Fuentes</div>
+        <div class="sb-logout" onclick="Auth.logout()">Cerrar sesión</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Contenido principal ── -->
+  <main class="main">
+
+    <!-- MIS TAREAS DE HOY -->
+    <section class="dash-sec active" id="sec-tareas">
+      <div class="pg-header">
+        <div class="pg-title">Mis tareas de hoy</div>
+        <div class="pg-sub">Hoy cuidas a: <strong>Elsa Martínez, 78 años</strong> · <span id="pgFecha"></span></div>
+      </div>
+
+      <!-- Dirección -->
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="addr-card">
+          <div class="addr-icon">📍</div>
+          <div>
+            <div style="font-size:.9rem;font-weight:600">Av. Providencia 1234, Departamento 5B</div>
+            <div style="font-size:.78rem;color:#6b7280;margin-top:.2rem">Providencia, Santiago · Turno mañana 08:00–14:00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Check-in bar -->
+      <div class="ci-bar">
+        <button class="btn-checkin" id="btnCheckin" onclick="doCheckin()">
+          📍 Registrar llegada — Check-in
+        </button>
+        <button class="btn-checkout" id="btnCheckout" onclick="doCheckout()">
+          Finalizar turno — Check-out
+        </button>
+        <div class="ci-msg" id="ciMsg"></div>
+      </div>
+
+      <!-- Lista de tareas -->
+      <div class="card">
+        <div class="card-title">Lista de tareas</div>
+        <div class="task-list">
+
+          <div class="task-item done">
+            <input type="checkbox" class="task-cb" checked onchange="toggleTask(this)">
+            <div class="task-info">
+              <div class="task-name">💊 Medicamento Enalapril 5mg</div>
+              <div class="task-time">09:00 — con el desayuno</div>
+            </div>
+            <span class="task-status ts-ok">✓ Completado</span>
+          </div>
+
+          <div class="task-item done">
+            <input type="checkbox" class="task-cb" checked onchange="toggleTask(this)">
+            <div class="task-info">
+              <div class="task-name">🍳 Verificar que desayunó</div>
+              <div class="task-time">09:30 — registrar en bitácora</div>
+            </div>
+            <span class="task-status ts-ok">✓ Completado</span>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" class="task-cb" onchange="toggleTask(this)">
+            <div class="task-info">
+              <div class="task-name">💊 Medicamento Metformina 500mg</div>
+              <div class="task-time">14:00 — dosis de almuerzo</div>
+            </div>
+            <span class="task-status ts-pen">· Pendiente</span>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" class="task-cb" onchange="toggleTask(this)">
+            <div class="task-info">
+              <div class="task-name">🏃 Ejercicios de movilidad (20 min)</div>
+              <div class="task-time">15:00 — rutina de fisioterapia</div>
+            </div>
+            <span class="task-status ts-pen">· Pendiente</span>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" class="task-cb" onchange="toggleTask(this)">
+            <div class="task-info">
+              <div class="task-name">💊 Medicamento nocturno</div>
+              <div class="task-time">21:00 — Metformina dosis noche</div>
+            </div>
+            <span class="task-status ts-pen">· Pendiente</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Notas adicionales -->
+      <div class="card">
+        <div class="card-title">Notas de la familia</div>
+        <div style="font-size:.86rem;color:#374151;line-height:1.75">
+          🩺 Cita médica mañana a las 10:00 — preparar documentos de la cartera roja.<br>
+          ☕ Le gustan 2 cucharadas de azúcar en el café de las 10.<br>
+          📺 Telenovela a las 15:00 — no interrumpir a menos que sea urgente.
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECK-IN / CHECK-OUT -->
+    <section class="dash-sec" id="sec-checkin">
+      <div class="pg-header">
+        <div class="pg-title">Check-in / Check-out</div>
+        <div class="pg-sub">Registra tu llegada y salida del turno</div>
+      </div>
+      <div class="card" style="text-align:center;padding:2.5rem">
+        <div style="font-size:2.5rem;margin-bottom:1rem">⏱️</div>
+        <div style="font-size:1rem;font-weight:600;margin-bottom:.4rem">Estado de tu turno</div>
+        <div style="font-size:.85rem;color:#6b7280;margin-bottom:1.75rem" id="turnoEstado">No has registrado entrada aún</div>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+          <button class="btn-checkin" onclick="doCheckin();showSection('tareas')">
+            📍 Check-in — Registrar llegada
+          </button>
+          <button class="btn-checkout" style="display:inline-block" onclick="doCheckout();showSection('tareas')">
+            Finalizar turno — Check-out
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTE DEL DÍA -->
+    <section class="dash-sec" id="sec-reporte">
+      <div class="pg-header">
+        <div class="pg-title">Reporte del día</div>
+        <div class="pg-sub">Completa la bitácora antes de salir</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Bitácora de hoy</div>
+        <div style="display:flex;flex-direction:column;gap:.9rem">
+          <div>
+            <label style="font-size:.78rem;font-weight:600;color:#374151;display:block;margin-bottom:.35rem">Estado general</label>
+            <select style="width:100%;padding:.6rem .8rem;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.85rem;font-family:inherit">
+              <option>Muy bien — animada y activa</option>
+              <option>Bien — sin novedades</option>
+              <option>Regular — algo cansada</option>
+              <option>Necesita atención médica</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:.78rem;font-weight:600;color:#374151;display:block;margin-bottom:.35rem">Novedades del día</label>
+            <textarea rows="4" style="width:100%;padding:.6rem .8rem;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.85rem;font-family:inherit;resize:vertical"
+              placeholder="Describe cómo estuvo el día, si hubo cambios de ánimo, problemas con medicamentos, caídas, etc."></textarea>
+          </div>
+          <button class="btn-teal btn-sm-g" style="align-self:flex-start;padding:.6rem 1.4rem;font-size:.87rem" onclick="showToast('Reporte enviado a la familia ✓')">
+            Enviar reporte →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAT CON FAMILIA -->
+    <section class="dash-sec" id="sec-chat">
+      <div class="pg-header" style="margin-bottom:.85rem">
+        <div class="pg-title">Chat con la familia</div>
+        <div class="pg-sub">Integrado con WhatsApp · Los mensajes llegan al celular de la familia</div>
+      </div>
+      <div class="wa-wrap">
+        <div class="wa-header">
+          <div class="wa-hav">AM</div>
+          <div class="wa-hinfo">
+            <div class="wa-hname">Familia Martínez</div>
+            <div class="wa-hsub">Ana Martínez · +56 9 9123 4567 · <span style="color:#a8d5a2">en línea</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:.6rem;margin-left:auto">
+            <div style="display:flex;align-items:center;gap:.3rem;background:rgba(255,255,255,.12);padding:.28rem .65rem;border-radius:999px;font-size:.71rem;color:#fff;font-weight:600">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.122.554 4.118 1.523 5.848L0 24l6.337-1.501A11.957 11.957 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.793 9.793 0 01-5.006-1.371l-.358-.213-3.761.89.948-3.658-.234-.376A9.787 9.787 0 012.182 12C2.182 6.575 6.575 2.182 12 2.182S21.818 6.575 21.818 12 17.425 21.818 12 21.818z"/></svg>
+              WhatsApp
+            </div>
+            <button class="wa-open-btn" onclick="window.open('https://wa.me/56991234567','_blank')">
+              Abrir en WhatsApp ↗
+            </button>
+          </div>
+        </div>
+        <div class="wa-chat-msgs" id="chatMessages"></div>
+        <div class="wa-footer">
+          <input type="file" id="fileInput" style="display:none" accept="image/*" onchange="handleFile(this)">
+          <button onclick="triggerFileInput()" class="wa-attach" title="Adjuntar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8696A0" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <input type="text" id="chat-input" class="wa-input" placeholder="Escribe un mensaje">
+          <button class="wa-send" onclick="enviarMensaje()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MI AGENDA -->
+    <section class="dash-sec" id="sec-agenda">
+      <div class="pg-header">
+        <div class="pg-title">Mi agenda</div>
+        <div class="pg-sub">Turnos confirmados esta semana</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Semana del 16 al 20 de junio</div>
+        <div style="display:flex;flex-direction:column;gap:.7rem;font-size:.86rem">
+          <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:#E8F5F0;border-radius:8px">
+            <span>📅 Lunes</span><span style="flex:1">08:00–14:00 · Elsa Martínez</span>
+            <span style="color:#0F6E56;font-weight:600">$36.000</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:#E8F5F0;border-radius:8px">
+            <span>📅 Martes</span><span style="flex:1">08:00–14:00 · Elsa Martínez</span>
+            <span style="color:#0F6E56;font-weight:600">$36.000</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:#f8f9fa;border-radius:8px;color:#9ca3af">
+            <span>📅 Miércoles</span><span style="flex:1">Día libre</span>
+            <span>—</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:#E8F5F0;border-radius:8px">
+            <span>📅 Jueves</span><span style="flex:1">08:00–14:00 · Elsa Martínez</span>
+            <span style="color:#0F6E56;font-weight:600">$36.000</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;padding:.65rem;background:#E8F5F0;border-radius:8px">
+            <span>📅 Viernes</span><span style="flex:1">08:00–14:00 · Elsa Martínez</span>
+            <span style="color:#0F6E56;font-weight:600">$36.000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIS FAMILIAS -->
+    <section class="dash-sec" id="sec-familias">
+      <div class="pg-header">
+        <div class="pg-title">Mis familias</div>
+        <div class="pg-sub">Personas que cuidas actualmente</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+          <div style="width:54px;height:54px;border-radius:50%;background:#F3F4F6;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">👵</div>
+          <div style="flex:1">
+            <div style="font-size:.96rem;font-weight:700">Elsa Martínez · 78 años</div>
+            <div style="font-size:.8rem;color:#6b7280;margin-top:.2rem">Av. Providencia 1234, Dpto 5B · Lunes a viernes 08–14h</div>
+          </div>
+          <div style="display:flex;gap:.55rem;flex-wrap:wrap">
+            <button class="btn-sm-g btn-outline" onclick="showSection('chat')">Chat familia</button>
+            <button class="btn-sm-g btn-teal" onclick="showSection('tareas')">Ver tareas</button>
+          </div>
+        </div>
+        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid #f3f4f6">
+          <div style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:.65rem">Contacto familiar</div>
+          <div style="font-size:.84rem;color:#374151">Ana Martínez (hija) · familia@tranquila.cl</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MI PERFIL PÚBLICO -->
+    <section class="dash-sec" id="sec-perfil">
+      <div class="pg-header">
+        <div class="pg-title">Mi perfil público</div>
+        <div class="pg-sub">Así te ven las familias en el catálogo</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;margin-bottom:1.25rem">
+          <div style="width:64px;height:64px;border-radius:50%;background:#E8F5F0;color:#0F6E56;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;flex-shrink:0">RF</div>
+          <div>
+            <div style="font-size:1rem;font-weight:700" id="pfNombre2">Rosario Fuentes</div>
+            <div style="font-size:.82rem;color:#6b7280;margin:.2rem 0">Especialista en adultos mayores · 8 años exp.</div>
+            <div style="font-size:.82rem;color:#6b7280">⭐ 4.8 · 34 reseñas · $6.000/hr</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:.55rem;margin-bottom:1rem;flex-wrap:wrap">
+          <span style="font-size:.75rem;padding:.28rem .75rem;border-radius:999px;background:#E6F1FB;color:#185FA5;font-weight:600">Alzheimer</span>
+          <span style="font-size:.75rem;padding:.28rem .75rem;border-radius:999px;background:#E6F1FB;color:#185FA5;font-weight:600">Parkinson</span>
+          <span style="font-size:.75rem;padding:.28rem .75rem;border-radius:999px;background:#E8F5F0;color:#0F6E56;font-weight:600">Cuidado paliativo</span>
+        </div>
+        <button class="btn-sm-g btn-teal" onclick="showToast('Abre tu perfil en la app pública →')">Ver perfil en el catálogo →</button>
+      </div>
+    </section>
+
+    <!-- MIS INGRESOS -->
+    <section class="dash-sec" id="sec-ingresos">
+      <div class="pg-header">
+        <div class="pg-title">Mis ingresos</div>
+        <div class="pg-sub">Pagos recibidos y proyección del mes</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Resumen de junio 2026</div>
+        <div style="display:flex;gap:2rem;margin-bottom:1.25rem;flex-wrap:wrap">
+          <div>
+            <div style="font-size:1.6rem;font-weight:700;color:#0F6E56">$108.000</div>
+            <div style="font-size:.78rem;color:#6b7280">Recibido este mes</div>
+          </div>
+          <div>
+            <div style="font-size:1.6rem;font-weight:700;color:#374151">$36.000</div>
+            <div style="font-size:.78rem;color:#6b7280">Por cobrar esta semana</div>
+          </div>
+        </div>
+        <div class="card-title">Historial de pagos</div>
+        <div style="font-size:.85rem">
+          <div class="ingreso-row">
+            <span>Semana 16–20 jun · 4 turnos</span>
+            <span style="font-weight:700;color:#9ca3af">$36.000 · Pendiente</span>
+          </div>
+          <div class="ingreso-row">
+            <span>Semana 9–13 jun · 4 turnos</span>
+            <span style="font-weight:700;color:#0F6E56">$36.000 · Pagado ✓</span>
+          </div>
+          <div class="ingreso-row">
+            <span>Semana 2–6 jun · 4 turnos</span>
+            <span style="font-weight:700;color:#0F6E56">$36.000 · Pagado ✓</span>
+          </div>
+          <div class="ingreso-row">
+            <span>Semana 26–30 may · 3 turnos</span>
+            <span style="font-weight:700;color:#0F6E56">$27.000 · Pagado ✓</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/chat.js"></script>
+  <script>
+    // ── Auth guard ──────────────────────────────────────────────────────
+    if (!Auth.requireRole('cuidador')) { /* redirige automáticamente */ }
+
+    // ── Inicializar UI ──────────────────────────────────────────────────
+    var nombre = Auth.getNombre();
+    document.getElementById('sbNombre').textContent = nombre;
+    document.getElementById('sbAv').textContent     = nombre.split(' ').map(function(w){ return w[0]; }).join('').slice(0,2).toUpperCase();
+    if (document.getElementById('pfNombre2')) document.getElementById('pfNombre2').textContent = nombre;
+
+    var now   = new Date();
+    var fecha = now.toLocaleDateString('es-CL', { weekday:'long', day:'numeric', month:'long' });
+    fecha     = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+    document.getElementById('pgFecha').textContent = fecha;
+
+    // ── Navegación sidebar ──────────────────────────────────────────────
+    function showSection(id) {
+      document.querySelectorAll('.dash-sec').forEach(function(s){ s.classList.remove('active'); });
+      document.querySelectorAll('.sb-item').forEach(function(i){ i.classList.remove('active'); });
+      document.getElementById('sec-' + id).classList.add('active');
+      var navItem = document.querySelector('[data-sec="' + id + '"]');
+      if (navItem) navItem.classList.add('active');
+      if (id === 'chat' && typeof initChat === 'function') initChat('cuidador');
+    }
+
+    document.querySelectorAll('.sb-item').forEach(function(item) {
+      item.addEventListener('click', function() { showSection(this.dataset.sec); });
+    });
+
+    // ── Checkboxes de tareas ────────────────────────────────────────────
+    function toggleTask(cb) {
+      var item   = cb.closest('.task-item');
+      var status = item.querySelector('.task-status');
+      if (cb.checked) {
+        item.classList.add('done');
+        status.textContent  = '✓ Completado';
+        status.className    = 'task-status ts-ok';
+        showToast('Tarea marcada como completada ✓');
+      } else {
+        item.classList.remove('done');
+        status.textContent  = '· Pendiente';
+        status.className    = 'task-status ts-pen';
+      }
+    }
+
+    // ── Check-in / Check-out ────────────────────────────────────────────
+    var checkedIn = false;
+
+    function doCheckin() {
+      if (checkedIn) return;
+      checkedIn  = true;
+      var t      = new Date();
+      var hora   = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
+      var msg    = document.getElementById('ciMsg');
+      msg.textContent  = '✓ Llegada registrada a las ' + hora + '. La familia fue notificada.';
+      msg.style.display = 'flex';
+      document.getElementById('btnCheckin').style.display  = 'none';
+      document.getElementById('btnCheckout').style.display = '';
+      document.getElementById('turnoEstado').textContent   = 'En turno desde las ' + hora;
+      showToast('✓ Check-in registrado a las ' + hora);
+    }
+
+    function doCheckout() {
+      if (!checkedIn) { showToast('Primero debes registrar tu llegada', true); return; }
+      if (!confirm('¿Confirmas finalizar tu turno?')) return;
+      var msg          = document.getElementById('ciMsg');
+      msg.textContent  = '✓ Turno finalizado. Recuerda enviar el reporte del día.';
+      msg.style.background = '#FEF3C7';
+      msg.style.borderColor = '#FDE68A';
+      msg.style.color = '#78350F';
+      document.getElementById('btnCheckout').style.display = 'none';
+      document.getElementById('turnoEstado').textContent   = 'Turno finalizado';
+      showToast('Turno finalizado. Envía el reporte antes de salir.');
+    }
+
+    // ── Chat ────────────────────────────────────────────────────────────
+    function sendChat() {
+      var input   = document.getElementById('chatInput');
+      var msg     = input.value.trim();
+      if (!msg) return;
+      var chatBox = document.getElementById('chatBox');
+      var div     = document.createElement('div');
+      div.style.cssText = 'align-self:flex-end;max-width:75%';
+      div.innerHTML = '<div style="background:#E8F5F0;border-radius:12px 12px 2px 12px;padding:.65rem .9rem;font-size:.85rem;color:#1a2332">' + msg + '</div>'
+        + '<div style="font-size:.7rem;color:#9ca3af;margin-top:.25rem;text-align:right">Tú · ahora</div>';
+      chatBox.appendChild(div);
+      input.value = '';
+      chatBox.scrollTop = chatBox.scrollHeight;
+      showToast('Mensaje enviado ✓');
+    }
+
+    // ── Toast ───────────────────────────────────────────────────────────
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function(){ t.classList.remove('show'); }, 3000);
+    }
+  </script>
+</body>
+</html>
